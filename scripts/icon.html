@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1024px;
+        height: 1024px;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      .tile {
+        position: relative;
+        width: 1024px;
+        height: 1024px;
+        border-radius: 224px;
+        overflow: hidden;
+        background:
+          radial-gradient(90% 70% at 22% 12%, rgba(0, 229, 255, 0.24), transparent 55%),
+          radial-gradient(80% 70% at 82% 90%, rgba(255, 43, 214, 0.28), transparent 55%),
+          linear-gradient(155deg, #070812 0%, #0b0e22 48%, #05060d 100%);
+        box-shadow:
+          inset 0 0 0 5px rgba(0, 229, 255, 0.42),
+          inset 0 0 140px rgba(0, 229, 255, 0.1);
+      }
+
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0, 229, 255, 0.085) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 229, 255, 0.085) 1px, transparent 1px);
+        background-size: 58px 58px;
+        -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 30%, transparent 78%);
+        mask-image: radial-gradient(circle at 50% 46%, #000 30%, transparent 78%);
+      }
+
+      .frame {
+        position: absolute;
+        inset: 0;
+        width: 1024px;
+        height: 1024px;
+      }
+
+      .glyph-wrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1024px;
+        height: 1024px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translateY(-20px);
+      }
+
+      .glyph-wrap > div {
+        position: absolute;
+        font-family: "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "PingFang SC", "Noto Sans SC", sans-serif;
+        font-weight: 900;
+        font-size: 600px;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .g-cyan {
+        color: #00e5ff;
+        opacity: 0.55;
+        transform: translateX(-12px);
+        filter: blur(2.5px);
+        mix-blend-mode: screen;
+      }
+
+      .g-magenta {
+        color: #ff2bd6;
+        opacity: 0.5;
+        transform: translateX(12px);
+        filter: blur(2.5px);
+        mix-blend-mode: screen;
+      }
+
+      .grad {
+        background: linear-gradient(140deg, #b9fdff 0%, #00e5ff 26%, #7c5cff 58%, #ff2bd6 92%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.6)) drop-shadow(0 0 70px rgba(255, 43, 214, 0.38));
+      }
+
+      .slice {
+        mix-blend-mode: screen;
+      }
+
+      .s1 {
+        color: #7df9ff;
+        opacity: 0.8;
+        clip-path: inset(27% 0 66% 0);
+        transform: translateX(-20px);
+      }
+
+      .s2 {
+        color: #ff4be0;
+        opacity: 0.78;
+        clip-path: inset(61% 0 30% 0);
+        transform: translateX(18px);
+      }
+
+      .wordmark {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .wordmark .text {
+        font-family: Consolas, "SF Mono", ui-monospace, monospace;
+        font-weight: 700;
+        font-size: 35px;
+        line-height: 1;
+        letter-spacing: 16px;
+        padding-left: 16px;
+        color: #9ff4ff;
+        text-shadow:
+          0 0 14px rgba(0, 229, 255, 0.85),
+          2px 0 0 rgba(255, 43, 214, 0.6);
+      }
+
+      .wordmark .bar {
+        width: 54px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #00e5ff);
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
+      }
+
+      .wordmark .bar-r {
+        background: linear-gradient(90deg, #ff2bd6, transparent);
+        box-shadow: 0 0 12px rgba(255, 43, 214, 0.85);
+      }
+
+      .scan {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 2px,
+          transparent 2px,
+          transparent 6px
+        );
+        mix-blend-mode: overlay;
+        opacity: 0.55;
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 45%, transparent 54%, rgba(0, 0, 0, 0.5) 100%);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tile">
+      <div class="grid"></div>
+
+      <svg class="frame" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00e5ff" />
+            <stop offset="0.48" stop-color="#7c5cff" />
+            <stop offset="1" stop-color="#ff2bd6" />
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="12" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <polygon
+          points="228,128 796,128 1012,512 796,896 228,896 12,512"
+          fill="none"
+          stroke="url(#edge)"
+          stroke-width="12"
+          filter="url(#glow)"
+          opacity="0.95"
+        />
+        <polygon
+          points="244,150 780,150 974,512 780,874 244,874 50,512"
+          fill="rgba(0, 229, 255, 0.03)"
+          stroke="rgba(0, 229, 255, 0.3)"
+          stroke-width="3"
+        />
+
+        <g stroke="#00e5ff" stroke-width="3" fill="none" opacity="0.55">
+          <path d="M12 512 H86 L128 470 H176" />
+          <path d="M1012 512 H938 L896 554 H848" />
+          <path d="M228 128 H140 L104 164" />
+          <path d="M796 128 H884 L920 164" />
+          <path d="M228 896 H140 L104 860" />
+          <path d="M796 896 H884 L920 860" />
+          <path d="M330 150 V96 H430" />
+          <path d="M694 874 V928 H594" />
+        </g>
+
+        <g fill="#ff2bd6" opacity="0.9">
+          <circle cx="176" cy="470" r="7" />
+          <circle cx="848" cy="554" r="7" />
+          <circle cx="104" cy="164" r="6" />
+          <circle cx="920" cy="164" r="6" />
+        </g>
+        <g fill="#00e5ff" opacity="0.9">
+          <circle cx="104" cy="860" r="6" />
+          <circle cx="920" cy="860" r="6" />
+          <circle cx="430" cy="96" r="6" />
+          <circle cx="594" cy="928" r="6" />
+        </g>
+
+        <path d="M64 64 H150 M64 64 V150" stroke="#00e5ff" stroke-width="8" fill="none" opacity="0.8" />
+        <path d="M960 960 H874 M960 960 V874" stroke="#ff2bd6" stroke-width="8" fill="none" opacity="0.8" />
+      </svg>
+
+      <div class="glyph-wrap">
+        <div class="g-cyan">魔</div>
+        <div class="g-magenta">魔</div>
+        <div class="grad">魔</div>
+        <div class="slice s1">魔</div>
+        <div class="slice s2">魔</div>
+      </div>
+
+      <div class="wordmark">
+        <span class="bar"></span>
+        <span class="text">MOLIFAN</span>
+        <span class="bar bar-r"></span>
+      </div>
+
+      <div class="scan"></div>
+      <div class="vignette"></div>
+    </div>
+  </body>
+</html>

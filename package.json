@@ -1,0 +1,112 @@
+{
+  "name": "molifan",
+  "version": "0.1.0",
+  "description": "魔力翻 — LINE / WhatsApp 多开与聊天翻译",
+  "main": "src/main/index.js",
+  "author": "MoLiFan",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "gen:icon": "electron scripts/gen-icon.js",
+    "smoke": "electron scripts/smoke-test.js",
+    "prepack:win": "node scripts/ensure-build.js",
+    "pack:win": "electron-builder --win dir --x64",
+    "predist:win": "node scripts/ensure-build.js",
+    "dist:win": "electron-builder --win nsis --x64",
+    "predist:mac": "node scripts/ensure-build.js",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "dist:mac:arm64": "node scripts/ensure-build.js && electron-builder --mac dmg zip --arm64",
+    "dist:mac:x64": "node scripts/ensure-build.js && electron-builder --mac dmg zip --x64",
+    "test:providers": "node scripts/test-providers.js"
+  },
+  "dependencies": {
+    "electron-chrome-extensions": "4.10.0"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "png2icons": "2.0.1",
+    "sharp": "0.35.6"
+  },
+  "build": {
+    "appId": "com.molifan.desktop",
+    "productName": "魔力翻",
+    "copyright": "Copyright © 2026 MoLiFan",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "node_modules/electron-chrome-extensions/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/electron-chrome-extensions/**/*",
+      "src/preload/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/line-extension",
+        "to": "line-extension"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "MoLiFan",
+      "artifactName": "MoLiFan-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "魔力翻",
+      "language": "2052",
+      "artifactName": "MoLiFan-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "artifactName": "MoLiFan-${version}-${arch}.${ext}",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "CFBundleDisplayName": "魔力翻",
+        "CFBundleName": "魔力翻",
+        "NSMicrophoneUsageDescription": "用于语音通话",
+        "NSCameraUsageDescription": "用于视频通话"
+      }
+    },
+    "dmg": {
+      "title": "魔力翻 ${version}"
+    }
+  }
+}

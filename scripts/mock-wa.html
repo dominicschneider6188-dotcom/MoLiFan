@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>WhatsApp Mock</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #efeae2;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      #pane-side {
+        height: 4px;
+      }
+      #main {
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .message-in,
+      .message-out {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+      .message-out {
+        background: #d9fdd3;
+        align-self: flex-end;
+      }
+      .quoted-mention {
+        border-left: 3px solid #25d366;
+        padding-left: 8px;
+        color: #667781;
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .selectable-text {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pane-side"></div>
+    <div id="main">
+      <div class="message-in">
+        <div class="copyable-text" data-pre-plain-text="[10:00, 2026/12/16] 太郎: ">
+          <div>
+            <span class="selectable-text copyable-text" dir="ltr">こんにちは、今日の会議は何時ですか？</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-out">
+        <div class="copyable-text">
+          <div>
+            <span class="selectable-text copyable-text" dir="ltr">Please send me the invoice for March.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-in">
+        <div class="copyable-text">
+          <div class="quoted-mention"><span class="selectable-text">これは引用のテキストです</span></div>
+          <div>
+            <span class="selectable-text copyable-text" dir="ltr">내일 다시 연락드리겠습니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-in">
+        <div class="copyable-text">
+          <div><span class="selectable-text copyable-text" dir="ltr">你好，这是一条中文消息。</span></div>
+        </div>
+      </div>
+
+      <div class="message-in">
+        <div class="copyable-text">
+          <div><span class="selectable-text copyable-text" dir="ltr">Привет, как дела?</span></div>
+        </div>
+      </div>
+
+      <div class="message-in">
+        <div class="copyable-text">
+          <div><span class="selectable-text copyable-text" dir="ltr">😀😀😀</span></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      setTimeout(() => {
+        const wrap = document.createElement('div')
+        wrap.className = 'message-in'
+        wrap.innerHTML =
+          '<div class="copyable-text"><div><span class="selectable-text copyable-text" dir="ltr">ありがとうございます。</span></div></div>'
+        document.getElementById('main').appendChild(wrap)
+      }, 2600)
+    </script>
+  </body>
+</html>

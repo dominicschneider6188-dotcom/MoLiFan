@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>LINE Mock</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #fff;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      #chat {
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .textMessageContent-module__content_wrap__mockA {
+        background: #e7f8ee;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      pre {
+        margin: 0;
+        font-family: inherit;
+        white-space: pre-wrap;
+        font-size: 14px;
+      }
+      .replyMessageContent-module__content_wrap__mockC {
+        background: #f5f5f5;
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chat">
+      <div class="textMessageContent-module__content_wrap__mockA">
+        <pre class="textMessageContent-module__text__mockB">おはようございます。よろしくお願いします。</pre>
+      </div>
+
+      <div class="textMessageContent-module__content_wrap__mockA">
+        <pre class="textMessageContent-module__text__mockB">Thanks for your quick reply.</pre>
+      </div>
+
+      <div class="textMessageContent-module__content_wrap__mockA">
+        <pre class="textMessageContent-module__text__mockB">안녕하세요, 반갑습니다.</pre>
+      </div>
+
+      <div class="textMessageContent-module__content_wrap__mockA">
+        <pre class="textMessageContent-module__text__mockB">这是一条中文消息。</pre>
+      </div>
+
+      <div class="replyMessageContent-module__content_wrap__mockC">
+        <pre class="replyMessageContent-module__text__mockD">前のメッセージ</pre>
+      </div>
+    </div>
+
+    <script>
+      setTimeout(() => {
+        const wrap = document.createElement('div')
+        wrap.className = 'textMessageContent-module__content_wrap__mockA'
+        wrap.innerHTML =
+          '<pre class="textMessageContent-module__text__mockB">遅れてすみません、確認しました。</pre>'
+        document.getElementById('chat').appendChild(wrap)
+      }, 2600)
+    </script>
+  </body>
+</html>
