@@ -128,6 +128,14 @@ PROVIDER TESTS: PASS
 - 浅色弹窗实测：设置弹窗（引擎三选一、Key 输入、并发/上限、保存/测试/清缓存）与添加账号弹窗（平台二选一、备注、创建）在白色主题下排版正常，预览 `docs/ui-light-settings.png`、`docs/ui-light-add.png`。
 - 已知取舍：真实 LINE / WhatsApp 聊天 DOM 仍以真号实测为准，选择器按官方扩展 v3.7.1 与 WhatsApp Web 常见结构实现并做了三层兜底。
 
+### 11. LINE 扩展在 webview 内的 API 能力验证（打包版）
+
+- 在 LINE 账号的 webview 里执行检测：`chrome.runtime.id = ophjlpahpchlmihnnnihgmmeilfjmjjc`、`chrome.runtime.getManifest().version = 3.7.1`；`cookies`、`windows`、`notifications`、`action`、`storage`、`tabs`、`extension` 全部为 `true`（electron-chrome-extensions 兼容层在同一 session 的 guest 里生效）。
+- `chrome.cookies.get({url:'https://line-chrome-gw.line-apps.com/', name:'lct'})` 回调正常（未登录返回 `null`，`chrome.runtime.lastError` 为空）。
+- `chrome.windows.getCurrent(...)` 回调返回主窗口对象（id 1、focused true、width 1200、height 672），说明 `addTab` 与窗口 API 在单窗口 webview 模式下接通，`popup.html` 等 `chrome.windows.create` 面板走主进程的临时小窗。
+- `chrome.action.setBadgeText({text:''})` 回调无错误。
+- 该结果覆盖了 LINE 登录与消息中心最依赖的 API 面（cookies / windows / action / notifications / storage / runtime）。
+
 ## 二、需要真号验收的部分
 
 1. 真实 LINE 扫码登录与登录态跨重启。
