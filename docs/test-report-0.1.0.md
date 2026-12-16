@@ -1,0 +1,103 @@
+# 魔力翻 0.1.0 测试版验收报告
+
+- 日期：2026-12-16
+- 产物：`dist/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test.zip`
+- zip 大小：164,460,181 字节
+- zip SHA256：`7518BF819619C0536D34967B58712EA32136A0F62BBBBD09ED5B4B57A3E2352E`
+- 运行环境：Windows 11 专业版 26300，Electron 45.7.0，Node.js 26.15.0
+- 构建工具：electron-builder 26.18.0（win dir x64），未签名
+- 形态：单窗口工作台（左侧账号列表 + 右侧当前账号 webview），不是每账号独立窗口
+
+## 一、已自动验证
+
+### 1. 聊天注入冒烟（Node 侧，`npm run smoke`）
+
+Mock WhatsApp 页面（`message-in/out`、`copyable-text`、`span.selectable-text`、引用块、中文、emoji、动态追加消息、未知文字） +
+Mock LINE 页面（`textMessageContent-module__content_wrap__` + `<pre class="textMessageContent-module__text__">`、回复预览）：
+
+```
+WhatsApp mock:
+  PASS 4 nodes (ja/en/ko translated + picker)
+  PASS Japanese incoming translated
+  PASS English outgoing translated
+  PASS Korean translated
+  PASS unknown script shows manual picker
+  PASS all nodes are inside the bubble
+  PASS quoted text excluded
+  PASS Chinese message skipped
+  PASS emoji-only message skipped
+  PASS WhatsApp login state reported
+LINE mock:
+  PASS 3 nodes (ja/en/ko)
+  PASS LINE Japanese translated
+  PASS LINE English translated
+  PASS LINE Korean translated
+  PASS LINE nodes inserted after the <pre> text
+  PASS LINE Chinese message skipped
+  PASS LINE reply-preview text skipped
+  PASS WhatsApp live-appended message translated
+  PASS LINE live-appended message translated
+  PASS manual picker click
+  PASS manual pick translates unknown script
+  PASS manual pick sent from=ja
+  PASS override chip click
+  PASS override re-translates with chosen source
+SMOKE RESULT: PASS
+```
+
+### 2. 真实 webview 路径冒烟（`npm run smoke:webview`）
+
+宿主窗口开启 `webviewTag`，沙箱 `<webview>` 通过 `preload` 属性挂 `chat-preload.js`，`mlf:translate` 走与正式应用相同的 IPC 通道：
+
+```
+  PASS 4 nodes (ja/en/ko + picker)
+  PASS webview: Japanese translated
+  PASS webview: English translated
+  PASS webview: Korean translated
+  PASS webview: manual picker shown
+  PASS webview: live-appended message translated
+  PASS webview: picker click
+  PASS webview: manual pick translated
+WEBVIEW SMOKE RESULT: PASS
+```
+
+### 3. 翻译引擎与队列（`npm run test:providers`）
+
+```
+  PASS youdao v3 signature + request shape          # SHA256(appKey+input+salt+curtime+secret)、from/to、签名参数
+  PASS deepl free endpoint + payload                # :fx → api-free.deepl.com，Authorization，ZH-HANS
+  PASS openai-compatible request shape              # /chat/completions、Bearer、model、temperature 0、system 提示
+  PASS translator cache / dedupe / clearCache       # 同文本只请求一次、并发去重、清缓存后重新请求
+PROVIDER TESTS: PASS
+```
+
+### 4. 单窗口 UI 与 IPC 流程（开发版 + 打包版，CDP 驱动实测）
+
+- 应用启动：打包版日志显示 `chatPreloadPath ... app.asar.unpacked\src\preload\chat-preload.js exists true`。
+- 官方 LINE 扩展：`LINE extension loaded ophjlpahpchlmihnnnihgmmeilfjmjjc 3.7.1`；主窗口右侧舞台出现 LINE 登录页（邮箱/密码 + 二维码）。
+- WhatsApp Web：主窗口右侧舞台出现 WhatsApp「扫描登录」二维码页。
+- 添加账号弹窗（真点击）：选平台、填备注 → 提交 → 左侧新增一项、右侧切到新账号、webview 数量 +1、在线数 +1。
+- 删除账号弹窗（真点击）：悬停工具「删」→ 确认 → 左侧消失、webview 数量 −1、在线数 −1、活动账号切换到剩余账号。
+- 关闭账号（卸载视图）：视图销毁、在线数 −1、侧栏状态变「未打开」；再点侧栏条目 → 重新载入并恢复活动、登录态保留。
+- 限额：设置 `maxAccounts=2` 时添加第 3 个账号 → `limitReached: true`，账号保留在列表但未在线；把上限调到 3 后再打开 → `ok: true`。
+- 引擎切换与 Key：`saveConfig` 保存后 `config.json` 中 `youdao.appSecret` / `openai.apiKey` 均为 `enc:v1:...`（safeStorage 加密）；`testProvider` 通过本地 OpenAI 兼容 mock 返回译文；改引擎触发 `cacheCleared: true`。
+- 重启恢复：强制结束后重新启动，两个在线账号的 webview 自动重建并显示登录页。
+- 登录探测：WhatsApp 侧栏出现 `#pane-side` 后状态变「已登录」；LINE 以 `line-chrome-gw.line-apps.com` 的 `lct` Cookie 判定「已登录 / 待登录」。
+
+## 二、需要真号验收的部分
+
+1. 真实 LINE 扫码登录与登录态跨重启。
+2. 真实 WhatsApp 扫码登录与登录态跨重启。
+3. 真实聊天里的气泡译文（WhatsApp 现行 DOM、LINE 扩展 v3.7.1 聊天 DOM）。选择器按官方扩展源码与 WhatsApp Web 通用结构已实现，并在 mock 中验证；真实页面的细节差异按截图修正。
+4. 有道 / DeepL 的真实 Key 连接测试（请求体与签名已单测；真实调用需你的 Key）。
+
+## 三、下一步（等你验收通过）
+
+1. `npm run dist:win` → `dist/MoLiFan-Setup-0.1.0.exe`（NSIS，中文向导、桌面快捷方式、开始菜单、托盘）。
+2. 推 GitHub 仓库后手动触发 `Build macOS packages`（`.github/workflows/build-mac.yml`，macos-14，x64 + arm64，DMG + zip）；或在任意 Mac 上 `npm run dist:mac`。
+3. 版本号按最终发布改为 1.0.0。
+
+CI 配置已就绪：
+
+- `.github/workflows/build-win.yml`（windows-latest，`npm run dist:win`，上传 `MoLiFan-Setup-*.exe`）
+- `.github/workflows/build-mac.yml`（macos-14，矩阵 x64/arm64，`npx electron-builder --mac dmg zip --<arch>`，上传 DMG + zip）

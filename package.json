@@ -10,6 +10,7 @@
     "start": "electron .",
     "gen:icon": "electron scripts/gen-icon.js",
     "smoke": "electron scripts/smoke-test.js",
+    "smoke:webview": "electron scripts/webview-smoke.js",
     "prepack:win": "node scripts/ensure-build.js",
     "pack:win": "electron-builder --win dir --x64",
     "predist:win": "node scripts/ensure-build.js",
@@ -18,7 +19,8 @@
     "dist:mac": "electron-builder --mac dmg zip",
     "dist:mac:arm64": "node scripts/ensure-build.js && electron-builder --mac dmg zip --arm64",
     "dist:mac:x64": "node scripts/ensure-build.js && electron-builder --mac dmg zip --x64",
-    "test:providers": "node scripts/test-providers.js"
+    "test:providers": "node scripts/test-providers.js",
+    "verify": "node scripts/test-providers.js && electron scripts/smoke-test.js && electron scripts/webview-smoke.js"
   },
   "dependencies": {
     "electron-chrome-extensions": "4.10.0"

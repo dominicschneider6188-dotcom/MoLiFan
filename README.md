@@ -50,6 +50,14 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 10. 舞台头部「关闭账号」→ 该账号视图卸载、状态「未打开」；再点左侧账号 → 重新载入且免扫码。
 11. 关主窗口，托盘还在；托盘 → 打开主界面 / 退出魔力翻；退出再开，在线账号自动恢复。
 
+## CI 打包（阶段二）
+
+把仓库推到 GitHub 后，在 Actions 页手动 `Run workflow`，或推送 `v*` 标签：
+
+- `.github/workflows/build-win.yml`：`windows-latest` 上跑 `npm run dist:win`，上传 `MoLiFan-Setup-*.exe`。
+- `.github/workflows/build-mac.yml`：`macos-14` 上矩阵跑 `x64` 与 `arm64`，`npx electron-builder --mac dmg zip --<arch>`，上传 `MoLiFan-*-<arch>.dmg` 与对应 zip。
+- 两个产物都不签名：Windows 安装包首次运行过 SmartScreen；macOS DMG 首次打开走「系统设置 → 隐私与安全性 → 仍要打开」。配置 Apple 开发者证书并设置 `CSC_LINK` / `CSC_KEY_PASSWORD` 与 notarize 后可去掉这两步。
+
 ## 已知边界
 
 - **LINE Chrome 版官方停服日：2027-01-26**。LINE 官方帮助中心 2026-11-24 公告（Chrome 版与 Whale 版 LINE 停止服务）。TranGPT 3.1.205 内置的也是同一套官方扩展 v3.7.1，同一天停。到期后本应用 LINE 模块随官方停止工作（WhatsApp 不受影响），届时另立项做 LINE 电脑版方案。
@@ -64,7 +72,9 @@ npm install                        # 首次需下载 Electron 45.7.0
 npm start                          # 开发运行
 npm run gen:icon                   # 重新生成 build/icon.ico / icon.icns / assets
 npm run smoke                      # 聊天注入冒烟测试（Mock WhatsApp + LINE DOM）
+npm run smoke:webview              # 真实 <webview> + preload 路径冒烟
 npm run test:providers             # 三引擎 + 队列/缓存 单测（Node）
+npm run verify                     # 以上三项串跑
 npm run pack:win                   # Windows 免安装目录 dist/win-unpacked
 npm run dist:win                   # Windows NSIS 安装包 MoLiFan-Setup-0.1.0.exe
 npm run dist:mac                   # macOS DMG + zip（需 macOS；x64 + arm64 见 package.json）
