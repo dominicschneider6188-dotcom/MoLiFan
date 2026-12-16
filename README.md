@@ -62,14 +62,14 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 把仓库推到 GitHub 后，在 Actions 页手动 `Run workflow`，或推送 `v*` 标签：
 
 - `.github/workflows/build-win.yml`：`windows-latest` 上跑 `npm run dist:win`，上传 `MoLiFan-Setup-*.exe`。
-- `.github/workflows/build-mac.yml`：`macos-14` 上矩阵跑 `x64` 与 `arm64`，`npx electron-builder --mac dmg zip --<arch>`，上传 `MoLiFan-*-<arch>.dmg` 与对应 zip。
+- `.github/workflows/build-mac.yml`：`macos-15` 上矩阵跑 `x64` 与 `arm64`，`npx electron-builder --mac dmg zip --<arch>`，上传 `MoLiFan-*-<arch>.dmg` 与对应 zip。
 - 两个产物都不签名：Windows 安装包首次运行过 SmartScreen；macOS DMG 首次打开走「系统设置 → 隐私与安全性 → 仍要打开」。配置 Apple 开发者证书并设置 `CSC_LINK` / `CSC_KEY_PASSWORD` 与 notarize 后可去掉这两步。
 
 ## 已知边界
 
 - **LINE Chrome 版官方停服日：2027-01-26**。LINE 官方帮助中心 2026-11-24 公告（Chrome 版与 Whale 版 LINE 停止服务）。TranGPT 3.1.205 内置的也是同一套官方扩展 v3.7.1，同一天停。到期后本应用 LINE 模块随官方停止工作（WhatsApp 不受影响），届时另立项做 LINE 电脑版方案。
 - 译文只覆盖当前打开聊天里已加载的消息（上翻加载的历史会跟着翻）。
-- macOS 安装包需在 macOS 构建（`npm run dist:mac` 或 GitHub Actions `macos-14`），未签名 DMG 在别人 Mac 首次打开走「系统设置 → 隐私与安全性 → 仍要打开」。
+- macOS 安装包需在 macOS 构建（`npm run dist:mac` 或 GitHub Actions `macos-15`），未签名 DMG 在别人 Mac 首次打开走「系统设置 → 隐私与安全性 → 仍要打开」。
 
 ## 开发
 

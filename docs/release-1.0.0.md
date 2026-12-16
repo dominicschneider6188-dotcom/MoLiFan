@@ -42,7 +42,7 @@
 
 这份 Windows 环境没有 macOS 构建链，DMG 由下面两条路之一产出（工程里已备好）：
 
-1. GitHub Actions（推荐）：把本仓库推到 GitHub → Actions → `Build macOS packages` → `Run workflow`（`.github/workflows/build-mac.yml`，`macos-14` 矩阵 x64/arm64）→ 下载 `MoLiFan-mac-x64`、`MoLiFan-mac-arm64` 制品，内含 `MoLiFan-1.0.0-x64.dmg`、`MoLiFan-1.0.0-arm64.dmg` 与对应 zip。推 `v1.0.0` 标签也会自动触发。
+1. GitHub Actions（推荐）：把本仓库推到 GitHub → Actions → `Build macOS packages` → `Run workflow`（`.github/workflows/build-mac.yml`，`macos-15` 矩阵 x64/arm64）→ 下载 `MoLiFan-mac-x64`、`MoLiFan-mac-arm64` 制品，内含 `MoLiFan-1.0.0-x64.dmg`、`MoLiFan-1.0.0-arm64.dmg` 与对应 zip。推 `v1.0.0` 标签也会自动触发。
 2. 任意一台 Mac：`npm ci` 后执行 `npm run dist:mac:x64` / `npm run dist:mac:arm64`，产物在 `dist/`。
 
 macOS 构建源码包（没有仓库时拷到 Mac 用）：`dist/MoLiFan-1.0.0-mac-build-src.zip`，10,750,332 字节，SHA256 `38B8F6D7932ABB0BCDE62F9EEEE18B814A96CAE75EB8CE55F2D7D65D6856FA6E`（含 src、package.json/package-lock、vendor/line-extension、图标、.github workflow；不含 node_modules）。

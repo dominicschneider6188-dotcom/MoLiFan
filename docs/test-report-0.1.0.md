@@ -163,10 +163,10 @@ PROVIDER TESTS: PASS
 ## 三、下一步（等你验收通过）
 
 1. `npm run dist:win` → `dist/MoLiFan-Setup-0.1.0.exe`（NSIS，中文向导、桌面快捷方式、开始菜单、托盘）。
-2. 推 GitHub 仓库后手动触发 `Build macOS packages`（`.github/workflows/build-mac.yml`，macos-14，x64 + arm64，DMG + zip）；或在任意 Mac 上 `npm run dist:mac`。
+2. 推 GitHub 仓库后手动触发 `Build macOS packages`（`.github/workflows/build-mac.yml`，macos-15，x64 + arm64，DMG + zip）；或在任意 Mac 上 `npm run dist:mac`。
 3. 版本号按最终发布改为 1.0.0。
 
 CI 配置已就绪：
 
 - `.github/workflows/build-win.yml`（windows-latest，`npm run dist:win`，上传 `MoLiFan-Setup-*.exe`）
-- `.github/workflows/build-mac.yml`（macos-14，矩阵 x64/arm64，`npx electron-builder --mac dmg zip --<arch>`，上传 DMG + zip）
+- `.github/workflows/build-mac.yml`（macos-15，矩阵 x64/arm64，`npx electron-builder --mac dmg zip --<arch>`，上传 DMG + zip）
