@@ -71,7 +71,25 @@ WEBVIEW SMOKE RESULT: PASS
 PROVIDER TESTS: PASS
 ```
 
-### 4. 单窗口 UI 与 IPC 流程（开发版 + 打包版，CDP 驱动实测）
+### 4. 设置页真实 UI 流程（打包版 0.1.0，CDP 点击）
+
+- OpenAI 兼容：填 Base URL / Model / API Key → 「保存设置」→ 状态「已保存，并清空了翻译缓存」，顶栏引擎变「OpenAI 兼容」并显示「Key 已配置」；点「测试当前引擎」→「连接成功：Hello, this is a connection test. → 〔mock中文〕Hello, this is a connection test.」；重开设置后 API Key 框为空、占位「已保存（••••mock），留空不改」，Base URL 与 Model 保留。
+- 有道智云：填 AppKey / AppSecret → 保存 → 顶栏变「有道智云」；重开设置后 AppSecret 占位「已保存，留空不改」；`config.json` 里 `youdao.appSecret` 为 `enc:v1:...`。
+- DeepL：填 `abcd1234:fx` → 保存 → 顶栏变「DeepL」；重开设置后占位「已保存（••••4:fx），留空不改」；`config.json` 里 `deepl.apiKey` 为 `enc:v1:...`。
+- 切回 OpenAI 兼容保存：`cacheCleared: true` 再次触发，顶栏回到「OpenAI 兼容」。
+
+### 5. 添加 / 改名 / 限额（打包版，真实点击弹窗）
+
+- 添加 LINE 日本 1、WhatsApp 1：左侧 2 项、webview 2 个、在线 2、右侧舞台停在最后添加的 WhatsApp 1。
+- 改备注：LINE 日本 1 → LINE 大阪 2，左侧同步更新。
+- 限额：设置里「同时在线账号上限」= 1 → 保存（「已保存」）→ 关闭当前 WhatsApp 视图（views 1 / 在线 1 / 舞台切到 LINE 大阪 2）→ 点已关闭的 WhatsApp 1 → 弹出「同时在线到达软上限」，文案「同时在线账号已到软上限 1 个。到设置里把「同时在线账号上限」调大，再点这个账号打开。」；改回 50 后再点 → 重新载入成功（views 2 / 在线 2）。
+
+### 6. 关闭主窗口到托盘 + 单实例唤醒（打包版）
+
+- 页面 `window.close()`：主窗口隐藏（CDP 页面 target 从列表消失），MoLiFan 主进程仍为 1 个。
+- 再启动一个 `MoLiFan.exe`：单实例锁定生效，第二个进程退出；第一个窗口被唤醒（页面 target 重新出现，`visibilityState` = `visible`），主进程数仍为 1。
+
+### 7. 单窗口 UI 与 IPC 流程（开发版 + 打包版，CDP 驱动实测）
 
 - 应用启动：打包版日志显示 `chatPreloadPath ... app.asar.unpacked\src\preload\chat-preload.js exists true`。
 - 官方 LINE 扩展：`LINE extension loaded ophjlpahpchlmihnnnihgmmeilfjmjjc 3.7.1`；主窗口右侧舞台出现 LINE 登录页（邮箱/密码 + 二维码）。
