@@ -1,7 +1,8 @@
 # 魔力翻 0.1.0 测试版验收报告
 
 - 日期：2026-12-16
-- 产物（最新修订 5）：`dist-next2/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test3.zip`（修订 5：去掉右上角重复的「＋ 添加账号」，只保留左侧账号栏底部入口）
+- 正式版 1.0.0（已产出）：`dist/MoLiFan-Setup-1.0.0.exe`（126,855,258 字节，SHA256 `48A5ECD59BBD9AEC6AB65D02C11D550149B83B0D2F93E4C1A3D0A2B639AC235A`）、`dist/MoLiFan-1.0.0-win-x64-portable.zip`（164,519,940 字节，SHA256 `9F093F5F3CC20D951D296769087FE6EC0F961504928320340C893C59901007E4`）；详见 `docs/release-1.0.0.md`
+- 产物（修订 5 归档）：`dist-next2/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test3.zip`（修订 5：去掉右上角重复的「＋ 添加账号」，只保留左侧账号栏底部入口）
 - 修订 5 zip 大小：164,461,155 字节
 - 修订 5 zip SHA256：`1767BE0F7F98D9003A97D300C1E48AC9E4A9FDA45207E54F8473BC277F1A55F2`
 - 修订 4（保留）：`dist-next/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test2.zip`，164,461,169 字节，SHA256 `E920CF1A3710CCA037E1FD2E1DEB22484E9D36299F14EF311CFA8351FF045B37`

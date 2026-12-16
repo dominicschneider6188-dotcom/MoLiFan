@@ -1,6 +1,6 @@
 {
   "name": "molifan",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "魔力翻 — LINE / WhatsApp 多开与聊天翻译",
   "main": "src/main/index.js",
   "author": "MoLiFan",

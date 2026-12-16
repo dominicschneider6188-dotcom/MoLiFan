@@ -8,7 +8,7 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 - 显示名：魔力翻
 - appId：`com.molifan.desktop`
 - 可执行文件：`MoLiFan`
-- 版本：测试版 0.1.0，正式版 1.0.0（界面在 Windows + macOS）
+- 版本：1.0.0（Windows 安装包 `dist/MoLiFan-Setup-1.0.0.exe`；macOS 构建配置见 `.github/workflows/build-mac.yml` 与 `docs/release-1.0.0.md`）
 - 数据目录：`%APPDATA%\MoLiFan`（macOS：`~/Library/Application Support/MoLiFan`）
 - 日志：`%APPDATA%\MoLiFan\logs\main.log`
 
