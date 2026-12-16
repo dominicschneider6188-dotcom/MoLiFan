@@ -1,9 +1,10 @@
 # 魔力翻 0.1.0 测试版验收报告
 
 - 日期：2026-12-16
-- 产物：`dist/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test.zip`（修订 3：白色简约界面 + TranGPT 同款蓝色译文 + 未配置引擎时不产生任何翻译行）
-- zip 大小：164,518,354 字节
-- zip SHA256：`E9FD7C411E60A2AAC240DF6E5B06B7D9F8379B34EE310F8EED7F3BE808472E60`
+- 产物（最新修订 4）：`dist-next/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test2.zip`（修订 4：账号栏默认折叠成图标条 + 可拖宽 + 拦截 LINE 通知弹窗；旧 `dist/win-unpacked` 与 test.zip 仍是修订 3）
+- 修订 4 zip 大小：164,461,169 字节
+- 修订 4 zip SHA256：`E920CF1A3710CCA037E1FD2E1DEB22484E9D36299F14EF311CFA8351FF045B37`
+- 修订 3 zip（保留）：164,518,354 字节，SHA256 `E9FD7C411E60A2AAC240DF6E5B06B7D9F8379B34EE310F8EED7F3BE808472E60`
 - 运行环境：Windows 11 专业版 26300，Electron 45.7.0，Node.js 26.15.0
 - 构建工具：electron-builder 26.18.0（win dir x64），未签名
 - 形态：单窗口工作台（左侧账号列表 + 右侧当前账号 webview），不是每账号独立窗口
@@ -135,6 +136,15 @@ PROVIDER TESTS: PASS
 - `chrome.windows.getCurrent(...)` 回调返回主窗口对象（id 1、focused true、width 1200、height 672），说明 `addTab` 与窗口 API 在单窗口 webview 模式下接通，`popup.html` 等 `chrome.windows.create` 面板走主进程的临时小窗。
 - `chrome.action.setBadgeText({text:''})` 回调无错误。
 - 该结果覆盖了 LINE 登录与消息中心最依赖的 API 面（cookies / windows / action / notifications / storage / runtime）。
+
+### 12. 账号栏折叠/拖宽 + LINE 通知弹窗拦截（修订 4）
+
+- 折叠默认值：新数据目录启动，`#sidebar` 带 `collapsed` 类、宽 56px、只显示 LINE / WhatsApp 图标、状态点和底部「＋」（`docs/ui-sidebar-collapsed.png`）；顶部小箭头显示 `›`。
+- 点击展开：点 `#btnToggleSide` 后宽 250px，显示备注、平台、状态、悬停「改备注 / 删」、底部引擎信息（`docs/ui-sidebar-expanded.png`）。
+- 拖宽：在 250px 基础上拖动右边缘 resizer +70px → 320px；`localStorage['mlf.sidebar.v1']` 记录 `{"collapsed":false,"width":320}`；收起后记录 `collapsed:true`；打包版（dist-next）默认 56px、点击展开、拖宽逻辑一致。另测：在 120px 以下松手/经过会自动切回折叠。
+- LINE 弹窗拦截：在打包版 LINE webview 内执行 `window.open('chrome-extension://ophjlpahpchlmihnnnihgmmeilfjmjjc/popup.html','_blank')`，`window.open` 返回句柄，主进程日志依次出现 `suppress LINE popup chrome-extension://…/popup.html`、`suppressed LINE popup window`；窗口以 `show:false` 创建并在 300ms 内销毁，用户侧看不到官方停服通知窗。`chrome.windows.create` 走 `createAuxWindow` 时对同一 URL 也走隐藏+销毁分支。
+- WebView 回归：`npm run verify` 三项全 PASS（providers / smoke / webview smoke）。
+- 测试方法补充：`MLF_USER_DATA_DIR=<目录>` 可把 userData 指到临时目录，测试不再碰 `%APPDATA%\MoLiFan`。
 
 ## 二、需要真号验收的部分
 

@@ -12,7 +12,9 @@ const { initLogger, log } = require('./log')
 const APP_ID = 'com.molifan.desktop'
 const APP_NAME = '魔力翻'
 
-const userDataDir = path.join(app.getPath('appData'), 'MoLiFan')
+const userDataDir = process.env.MLF_USER_DATA_DIR
+  ? path.resolve(process.env.MLF_USER_DATA_DIR)
+  : path.join(app.getPath('appData'), 'MoLiFan')
 app.setPath('userData', userDataDir)
 try {
   fs.mkdirSync(userDataDir, { recursive: true })

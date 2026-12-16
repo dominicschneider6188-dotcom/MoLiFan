@@ -354,10 +354,49 @@ class AccountManager {
     })
 
     if (acc.platform === 'line') {
-      wc.setWindowOpenHandler(() => ({
-        action: 'allow',
-        overrideBrowserWindowOptions: this.auxWindowOptions(acc, true)
-      }))
+      wc.setWindowOpenHandler(({ url }) => {
+        if (this.isExtensionPopupUrl(acc, url)) {
+          log('suppress LINE popup', url)
+          return {
+            action: 'allow',
+            overrideBrowserWindowOptions: { ...this.auxWindowOptions(acc, true), show: false }
+          }
+        }
+        if (/^https?:\/\//i.test(url)) {
+          try {
+            shell.openExternal(url).catch(() => {})
+          } catch {
+            // ignore
+          }
+          return { action: 'deny' }
+        }
+        return { action: 'allow', overrideBrowserWindowOptions: this.auxWindowOptions(acc, true) }
+      })
+      wc.on('did-create-window', (child, details) => {
+        try {
+          const url = (details && details.url) || (child.webContents && child.webContents.getURL()) || ''
+          if (this.isExtensionPopupUrl(acc, url)) {
+            try {
+              child.setSkipTaskbar(true)
+              child.hide()
+            } catch {
+              // ignore
+            }
+            log('suppressed LINE popup window')
+            setTimeout(() => {
+              try {
+                if (!child.isDestroyed()) child.destroy()
+              } catch {
+                // ignore
+              }
+            }, 300)
+            return
+          }
+          this.trackAuxWindow(acc, child)
+        } catch (err) {
+          log('did-create-window handler failed', String(err))
+        }
+      })
     } else {
       wc.setWindowOpenHandler(({ url }) => {
         if (/^https?:\/\//i.test(url)) {
@@ -389,6 +428,32 @@ class AccountManager {
     }
 
     return { ok: true }
+  }
+
+  isExtensionPopupUrl(acc, url) {
+    try {
+      const u = new URL(String(url || ''))
+      if (u.protocol !== 'chrome-extension:') return false
+      const extId = this.lineExtIds.get(acc.id)
+      if (extId && u.hostname !== extId) return false
+      return u.pathname === '/popup.html'
+    } catch {
+      return false
+    }
+  }
+
+  trackAuxWindow(acc, win) {
+    if (!win || win.isDestroyed()) return
+    let set = this.auxWindows.get(acc.id)
+    if (!set) {
+      set = new Set()
+      this.auxWindows.set(acc.id, set)
+    }
+    set.add(win)
+    win.on('closed', () => {
+      const s = this.auxWindows.get(acc.id)
+      if (s) s.delete(win)
+    })
   }
 
   /** Early registration for <webview> guests, before dom-ready fires. */
@@ -492,22 +557,26 @@ class AccountManager {
   async createAuxWindow(acc, details) {
     const rawUrl = details?.url
     const target = Array.isArray(rawUrl) ? rawUrl[0] : rawUrl || 'about:blank'
+    const suppressed = this.isExtensionPopupUrl(acc, target)
     const options = this.auxWindowOptions(acc, false)
+    if (suppressed) options.show = false
     if (typeof details?.width === 'number') options.width = Math.min(2000, Math.max(300, details.width))
     if (typeof details?.height === 'number') options.height = Math.min(1400, Math.max(240, details.height))
     if (typeof details?.left === 'number') options.x = Math.round(details.left)
     if (typeof details?.top === 'number') options.y = Math.round(details.top)
     const win = new BrowserWindow(options)
-    let set = this.auxWindows.get(acc.id)
-    if (!set) {
-      set = new Set()
-      this.auxWindows.set(acc.id, set)
+    this.trackAuxWindow(acc, win)
+    if (suppressed) {
+      log('suppressed extension window', target)
+      setTimeout(() => {
+        try {
+          if (!win.isDestroyed()) win.destroy()
+        } catch {
+          // ignore
+        }
+      }, 350)
+      return win
     }
-    set.add(win)
-    win.on('closed', () => {
-      const s = this.auxWindows.get(acc.id)
-      if (s) s.delete(win)
-    })
     win.webContents.setWindowOpenHandler(({ url }) => {
       if (/^https?:\/\//i.test(url)) {
         try {

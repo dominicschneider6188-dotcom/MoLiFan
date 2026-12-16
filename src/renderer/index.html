@@ -32,10 +32,11 @@
       </header>
 
       <div class="workspace">
-        <aside class="sidebar">
+        <aside class="sidebar collapsed" id="sidebar">
           <div class="side-head">
             <span class="side-label">账号</span>
             <span class="side-count"><b id="statOpen">0</b> / <span id="statLimit">50</span> 在线</span>
+            <button id="btnToggleSide" class="side-toggle" type="button" title="展开账号栏" aria-label="展开账号栏">›</button>
           </div>
           <div id="accountList" class="account-list"></div>
           <div id="sideEmpty" class="side-empty">还没有账号<br />点下面「添加账号」开始</div>
@@ -48,6 +49,7 @@
               </div>
             </div>
           </div>
+          <div id="sideResizer" class="side-resizer" title="拖动调整账号栏宽度"></div>
         </aside>
 
         <section class="stage">

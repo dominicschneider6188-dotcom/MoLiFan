@@ -40,8 +40,100 @@
 
   const views = new Map()
   const pendingViews = new Map()
+  const SIDE_KEY = 'mlf.sidebar.v1'
+  const sidebarState = { collapsed: true, width: 250 }
 
   const $ = (id) => document.getElementById(id)
+
+  function readSidebarPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SIDE_KEY) || 'null')
+      if (raw && typeof raw === 'object') {
+        sidebarState.collapsed = raw.collapsed !== false
+        const w = Number(raw.width)
+        if (Number.isFinite(w)) sidebarState.width = Math.min(380, Math.max(160, Math.round(w)))
+      }
+    } catch {
+      // keep defaults
+    }
+  }
+
+  function applySidebar() {
+    const app = $('app')
+    const side = $('sidebar')
+    const btn = $('btnToggleSide')
+    if (!app || !side) return
+    app.style.setProperty('--sidebar-w', (sidebarState.collapsed ? 56 : sidebarState.width) + 'px')
+    side.classList.toggle('collapsed', sidebarState.collapsed)
+    if (btn) {
+      btn.textContent = sidebarState.collapsed ? '›' : '‹'
+      btn.title = sidebarState.collapsed ? '展开账号栏' : '收起账号栏'
+      btn.setAttribute('aria-label', btn.title)
+    }
+  }
+
+  function saveSidebarPrefs() {
+    try {
+      localStorage.setItem(SIDE_KEY, JSON.stringify(sidebarState))
+    } catch {
+      // ignore
+    }
+  }
+
+  function bindSidebar() {
+    const toggle = $('btnToggleSide')
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        if (sidebarState.collapsed) {
+          sidebarState.collapsed = false
+          if (sidebarState.width < 180) sidebarState.width = 250
+        } else {
+          sidebarState.collapsed = true
+        }
+        applySidebar()
+        saveSidebarPrefs()
+      })
+    }
+    const resizer = $('sideResizer')
+    const side = $('sidebar')
+    if (resizer && side) {
+      resizer.addEventListener('mousedown', (event) => {
+        event.preventDefault()
+        const startX = event.clientX
+        const startWidth = side.getBoundingClientRect().width
+        let lastWidth = startWidth
+        let moved = false
+        side.classList.add('resizing')
+        const onMove = (ev) => {
+          const raw = Math.min(380, Math.max(56, startWidth + (ev.clientX - startX)))
+          lastWidth = raw
+          moved = true
+          if (raw < 120) {
+            sidebarState.collapsed = true
+          } else {
+            sidebarState.collapsed = false
+            sidebarState.width = Math.max(160, Math.round(raw))
+          }
+          applySidebar()
+          side.classList.add('resizing')
+        }
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove)
+          window.removeEventListener('mouseup', onUp)
+          side.classList.remove('resizing')
+          if (moved) {
+            if (!sidebarState.collapsed) {
+              sidebarState.width = Math.min(380, Math.max(160, Math.round(lastWidth)))
+            }
+            saveSidebarPrefs()
+            applySidebar()
+          }
+        }
+        window.addEventListener('mousemove', onMove)
+        window.addEventListener('mouseup', onUp)
+      })
+    }
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag)
@@ -170,14 +262,14 @@
     const isLine = acc.platform === 'line'
     const item = el('div', 'acct' + (state.activeId === acc.id ? ' active' : ''))
     item.dataset.id = acc.id
-    item.title = '点击切换到 ' + acc.note
+    const login = loginInfo(acc)
+    item.title = `${acc.note}\n${isLine ? 'LINE' : 'WhatsApp'} · ${acc.opened ? login.text : '未打开'}`
 
     const icon = el('span', 'acct-icon ' + (isLine ? 'line' : 'wa'))
     icon.innerHTML = isLine ? ICON_LINE : ICON_WA
 
     const text = el('span', 'acct-text')
     text.appendChild(el('span', 'acct-note', acc.note))
-    const login = loginInfo(acc)
     text.appendChild(el('span', 'acct-sub', `${isLine ? 'LINE' : 'WhatsApp'} · ${acc.opened ? login.text : '未打开'}`))
 
     const dot = el('i', 'acct-dot ' + (acc.opened ? login.variant : 'off'))
@@ -763,6 +855,9 @@
   /* -------------------------------- init -------------------------------- */
 
   async function init() {
+    readSidebarPrefs()
+    applySidebar()
+    bindSidebar()
     try {
       const [info, config, accounts] = await Promise.all([
         mlf.getAppInfo(),

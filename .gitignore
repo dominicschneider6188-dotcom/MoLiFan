@@ -1,6 +1,9 @@
 node_modules/
 dist/
+dist-next/
 _probe/
+scripts/.test-data*/
+scripts/.eval*.js
 *.log
 .DS_Store
 Thumbs.db
