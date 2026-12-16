@@ -110,6 +110,13 @@ PROVIDER TESTS: PASS
 - 静默卸载已验证：安装目录、两个快捷方式、进程全部清掉；`%APPDATA%\MoLiFan` 另行清空。
 - 正式交付件在验收通过后改为 1.0.0 重新打包（同一份配置）；当前 0.1.0 安装包用于证明 NSIS 管线可用。
 
+### 9. 50 账号规模测试（开发版 + 50 个 mock 聊天页面）
+
+- 连续添加 50 个账号（25 WhatsApp / 25 LINE）：50 次全部 `ok: true`、`limitReached: false`；左侧 50 项，在线 50，右侧舞台停在「批量 50」。
+- 逐个点击左侧 50 个账号后：`.account-view` 50 个、`<webview>` 50 个；等待加载完成后逐个 `executeJavaScript` 统计译文节点：**50/50 个视图有译文，共 225 行，0 个错误**（WhatsApp mock 每页 5 行、LINE mock 每页 4 行，与页面消息数吻合）。
+- 第 51 个账号：`limitReached: true`、`limit: 50`，账号加进左侧列表（51 项）但 `opened: false`，在线仍为 50；符合「到上限只提示、不丢账号」。
+- 资源实测（mock 页面）：50 个 webview 时 Electron 共 54 个进程，WorkingSet 合计约 6.0 GB（系统口径，含共享内存重复计数）。真实 WhatsApp / LINE 页面更重，设置里按机器内存调低「同时在线账号上限」即可。
+
 ## 二、需要真号验收的部分
 
 1. 真实 LINE 扫码登录与登录态跨重启。
