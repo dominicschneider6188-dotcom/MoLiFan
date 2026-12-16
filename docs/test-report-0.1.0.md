@@ -124,6 +124,7 @@ PROVIDER TESTS: PASS
 - 未配置引擎：打开 mock 对话时 `.mlf-translation` 数量为 0、页面文本不含「翻译失败」；保存 OpenAI 兼容 mock Key 后主进程广播 `mlf:config-changed`，3.2 秒内已加载的 4 条消息全部补出蓝色译文（样例「〔mock中文〕おはようございます。よろしくお願いします。」）。
 - webview 冒烟新增：未配置时 0 行；配置广播后 5 行；提供方失败时仅显示「翻译失败 · 点击重试」，错误详情只放 tooltip。
 - WhatsApp 兜底结构 mock 新增两套：`data-testid="msg-container"`（3 条译文、引用块排除）与 `role="row"` + `span.selectable-text`（无 `message-in/out`、无 `copyable-text`，2 条译文 + 动态追加 1 条）；全部 PASS。
+- 浅色弹窗实测：设置弹窗（引擎三选一、Key 输入、并发/上限、保存/测试/清缓存）与添加账号弹窗（平台二选一、备注、创建）在白色主题下排版正常，预览 `docs/ui-light-settings.png`、`docs/ui-light-add.png`。
 - 已知取舍：真实 LINE / WhatsApp 聊天 DOM 仍以真号实测为准，选择器按官方扩展 v3.7.1 与 WhatsApp Web 常见结构实现并做了三层兜底。
 
 ## 二、需要真号验收的部分
