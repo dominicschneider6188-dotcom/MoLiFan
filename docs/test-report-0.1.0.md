@@ -108,6 +108,7 @@ PROVIDER TESTS: PASS
 - 静默安装已验证：安装到 `%LOCALAPPDATA%\Programs\MoLiFan`；生成桌面快捷方式 `魔力翻.lnk`、开始菜单 `魔力翻.lnk`；卸载注册项 `魔力翻 0.1.0`，卸载命令 `Uninstall MoLiFan.exe /currentuser`。
 - 安装后的 `MoLiFan.exe` 启动正常：加载 `resources\app.asar`、`resources\line-extension`、`resources\app.asar.unpacked\src\preload\chat-preload.js` 均存在；主窗口标题「魔力翻」。
 - 静默卸载已验证：安装目录、两个快捷方式、进程全部清掉；`%APPDATA%\MoLiFan` 另行清空。
+- 修订 3（白色简约界面 + 蓝字译文）的安装包 `MoLiFan-Setup-0.1.0.exe`（SHA256 `B066483E8F9FE2C95B30082EFC30F7775B08448F3D98E80D0272643F17ED04A5`）已重新走完整流程：静默安装 → 桌面/开始菜单快捷方式与卸载项齐全 → 启动已安装 exe → 添加 LINE 账号并点开 → 日志出现 `LINE extension loaded ... 3.7.1` 与 `webview guest attached line ...`、主窗口正常显示 LINE 登录页 → 静默卸载 → 安装目录、快捷方式、进程、测试数据全部清掉。
 - 正式交付件在验收通过后改为 1.0.0 重新打包（同一份配置）；当前 0.1.0 安装包用于证明 NSIS 管线可用。
 
 ### 9. 50 账号规模测试（开发版 + 50 个 mock 聊天页面）
