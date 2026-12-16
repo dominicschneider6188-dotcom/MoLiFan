@@ -1,9 +1,9 @@
 # 魔力翻 0.1.0 测试版验收报告
 
 - 日期：2026-12-16
-- 产物：`dist/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test.zip`
-- zip 大小：164,460,181 字节
-- zip SHA256：`7518BF819619C0536D34967B58712EA32136A0F62BBBBD09ED5B4B57A3E2352E`
+- 产物：`dist/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test.zip`（修订 3：白色简约界面 + TranGPT 同款蓝色译文 + 未配置引擎时不产生任何翻译行）
+- zip 大小：164,518,354 字节
+- zip SHA256：`E9FD7C411E60A2AAC240DF6E5B06B7D9F8379B34EE310F8EED7F3BE808472E60`
 - 运行环境：Windows 11 专业版 26300，Electron 45.7.0，Node.js 26.15.0
 - 构建工具：electron-builder 26.18.0（win dir x64），未签名
 - 形态：单窗口工作台（左侧账号列表 + 右侧当前账号 webview），不是每账号独立窗口
@@ -104,7 +104,7 @@ PROVIDER TESTS: PASS
 
 ### 8. NSIS 安装包管线（内部验证件，等验收后才交付）
 
-- `npm run dist:win` 成功：`dist/MoLiFan-Setup-0.1.0.exe`，126,854,384 字节，SHA256 `6E9765BF102432D4D4F9CE7A6E3AF9460E93B5CBD2F2CE072777DD5BB344B122`。
+- `npm run dist:win` 成功：`dist/MoLiFan-Setup-0.1.0.exe`，126,853,777 字节（修订 3 重新构建），SHA256 `B066483E8F9FE2C95B30082EFC30F7775B08448F3D98E80D0272643F17ED04A5`；首次管线验证时的 0.1.0 安装包为 126,854,384 字节。
 - 静默安装已验证：安装到 `%LOCALAPPDATA%\Programs\MoLiFan`；生成桌面快捷方式 `魔力翻.lnk`、开始菜单 `魔力翻.lnk`；卸载注册项 `魔力翻 0.1.0`，卸载命令 `Uninstall MoLiFan.exe /currentuser`。
 - 安装后的 `MoLiFan.exe` 启动正常：加载 `resources\app.asar`、`resources\line-extension`、`resources\app.asar.unpacked\src\preload\chat-preload.js` 均存在；主窗口标题「魔力翻」。
 - 静默卸载已验证：安装目录、两个快捷方式、进程全部清掉；`%APPDATA%\MoLiFan` 另行清空。
@@ -116,6 +116,15 @@ PROVIDER TESTS: PASS
 - 逐个点击左侧 50 个账号后：`.account-view` 50 个、`<webview>` 50 个；等待加载完成后逐个 `executeJavaScript` 统计译文节点：**50/50 个视图有译文，共 225 行，0 个错误**（WhatsApp mock 每页 5 行、LINE mock 每页 4 行，与页面消息数吻合）。
 - 第 51 个账号：`limitReached: true`、`limit: 50`，账号加进左侧列表（51 项）但 `opened: false`，在线仍为 50；符合「到上限只提示、不丢账号」。
 - 资源实测（mock 页面）：50 个 webview 时 Electron 共 54 个进程，WorkingSet 合计约 6.0 GB（系统口径，含共享内存重复计数）。真实 WhatsApp / LINE 页面更重，设置里按机器内存调低「同时在线账号上限」即可。
+
+### 10. 界面与译文样式修订（按 TranGPT 对照）
+
+- 界面：白色简约（白底、浅灰侧栏、蓝色主按钮、无发光/扫描线/网格）；只有左上角「魔」字图标保留赛博朋克霓虹（`build/icon.*`、`assets/*`）。
+- 译文样式：一行蓝字直接接在原文下方，字号继承原文，无底框、无「译」标签（预览 `docs/ui-light-translation.png`）。打包版实测计算样式：`color rgb(26, 115, 232)`、改源语言小按钮 `opacity 0`（悬停才显示）、`background rgba(0, 0, 0, 0)`。
+- 未配置引擎：打开 mock 对话时 `.mlf-translation` 数量为 0、页面文本不含「翻译失败」；保存 OpenAI 兼容 mock Key 后主进程广播 `mlf:config-changed`，3.2 秒内已加载的 4 条消息全部补出蓝色译文（样例「〔mock中文〕おはようございます。よろしくお願いします。」）。
+- webview 冒烟新增：未配置时 0 行；配置广播后 5 行；提供方失败时仅显示「翻译失败 · 点击重试」，错误详情只放 tooltip。
+- WhatsApp 兜底结构 mock 新增两套：`data-testid="msg-container"`（3 条译文、引用块排除）与 `role="row"` + `span.selectable-text`（无 `message-in/out`、无 `copyable-text`，2 条译文 + 动态追加 1 条）；全部 PASS。
+- 已知取舍：真实 LINE / WhatsApp 聊天 DOM 仍以真号实测为准，选择器按官方扩展 v3.7.1 与 WhatsApp Web 常见结构实现并做了三层兜底。
 
 ## 二、需要真号验收的部分
 

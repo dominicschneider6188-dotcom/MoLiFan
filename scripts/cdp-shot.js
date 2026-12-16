@@ -4,11 +4,15 @@
  * Usage: node scripts/cdp-shot.js <port> <out.png> [url-substring] [js-to-eval] */
 
 const fs = require('node:fs')
+const path = require('node:path')
 
 const port = process.argv[2] || '9333'
 const out = process.argv[3] || 'shot.png'
 const match = process.argv[4] || ''
-const evalScript = process.argv[5] || ''
+let evalScript = process.argv[5] || ''
+if (evalScript.startsWith('@')) {
+  evalScript = fs.readFileSync(path.resolve(process.cwd(), evalScript.slice(1)), 'utf8')
+}
 
 async function main() {
   const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()

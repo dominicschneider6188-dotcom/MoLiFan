@@ -144,6 +144,14 @@ async function testQueueAndCache() {
   })
 
   try {
+    assert.strictEqual(translator.isConfigured(), true)
+    const unconfigured = new Translator({
+      getConfig: () => ({ engine: 'youdao', concurrency: 1 }),
+      getSecrets: () => ({ appKey: '', appSecret: '' }),
+      cacheFile: cacheFile + '.other'
+    })
+    assert.strictEqual(unconfigured.isConfigured(), false)
+
     const a = await translator.translate({ text: 'Hello world', from: 'en' })
     const b = await translator.translate({ text: 'Hello world', from: 'en' })
     assert.strictEqual(a, '你好世界')

@@ -44,8 +44,10 @@ const RE_LATIN = /[A-Za-z\u00c0-\u024f]/
 const RE_ANY_LETTER = /\p{L}/u
 
 const records = new WeakMap()
+const liveRecords = new Set()
 const overrideBySig = new Map()
 let scanTimer = null
+let configured = false
 let startedAt = Date.now()
 let lastWaLogin = null
 let lastLineLogin = null
@@ -97,50 +99,67 @@ function setStyles(el, styles) {
   }
 }
 
+function pickTextColor(anchor) {
+  try {
+    let el = anchor
+    let bg = ''
+    while (el && el !== document.documentElement) {
+      const c = getComputedStyle(el).backgroundColor
+      if (c && c !== 'transparent' && !/^rgba\(\s*0,\s*0,\s*0,\s*0\s*\)$/.test(c)) {
+        bg = c
+        break
+      }
+      el = el.parentElement
+    }
+    if (!bg) return '#1a73e8'
+    const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+    if (!m) return '#1a73e8'
+    const lum = (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3])) / 255
+    return lum < 0.45 ? '#7cc4ff' : '#1a73e8'
+  } catch {
+    return '#1a73e8'
+  }
+}
+
 function createUi(rec) {
+  const color = rec.textColor || '#1a73e8'
   const wrap = document.createElement('div')
   wrap.setAttribute(MLF_ATTR, '1')
   wrap.className = 'mlf-translation'
   setStyles(wrap, {
     display: 'block',
-    margin: '4px 0 0 0',
-    padding: '4px 7px 4px 8px',
-    'border-left': '2px solid #ff2bd6',
-    'border-radius': '4px',
-    background: 'rgba(8, 10, 24, 0.92)',
-    color: '#7df9ff',
-    font: '400 12px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif',
+    margin: '2px 0 0 0',
+    padding: '0',
+    border: 'none',
+    background: 'transparent',
+    'box-shadow': 'none',
+    color,
+    font: 'inherit',
+    'line-height': '1.4',
     'white-space': 'pre-wrap',
     'word-break': 'break-word',
     direction: 'ltr',
     'text-align': 'left',
     'max-width': '100%',
     'box-sizing': 'border-box',
-    'box-shadow': '0 0 8px rgba(0, 229, 255, 0.18)',
     'user-select': 'text',
     '-webkit-user-select': 'text',
     position: 'relative',
     'z-index': '1'
   })
 
-  const row = document.createElement('div')
-  setStyles(row, { display: 'flex', 'align-items': 'baseline', 'flex-wrap': 'wrap', gap: '6px' })
-
-  const label = document.createElement('span')
-  label.textContent = '译'
-  setStyles(label, {
-    color: '#ff6ae7',
-    'font-weight': '700',
-    'font-size': '10px',
-    'letter-spacing': '1px',
-    flex: 'none'
-  })
-
   const textEl = document.createElement('span')
-  setStyles(textEl, { flex: '1 1 80px', 'min-width': '0' })
+  setStyles(textEl, { display: 'inline' })
 
   const chips = document.createElement('span')
-  setStyles(chips, { display: 'inline-flex', gap: '3px', 'margin-left': '6px', flex: 'none' })
+  setStyles(chips, {
+    display: 'inline-flex',
+    gap: '3px',
+    'margin-left': '6px',
+    'vertical-align': 'middle',
+    opacity: '0',
+    transition: 'opacity 0.12s'
+  })
 
   const buttons = {}
   for (const lang of ['ja', 'en', 'ko']) {
@@ -152,13 +171,13 @@ function createUi(rec) {
     setStyles(btn, {
       cursor: 'pointer',
       background: 'transparent',
-      border: '1px solid rgba(0, 229, 255, 0.28)',
-      color: '#8ff7ff',
+      border: '1px solid currentColor',
+      color,
       'font-size': '10px',
       'line-height': '1.2',
-      padding: '1px 4px',
+      padding: '0 3px',
       'border-radius': '3px',
-      opacity: '0.65',
+      opacity: '0.5',
       'font-family': 'inherit'
     })
     const stop = (event) => {
@@ -174,10 +193,15 @@ function createUi(rec) {
     buttons[lang] = btn
   }
 
-  row.appendChild(label)
-  row.appendChild(textEl)
-  row.appendChild(chips)
-  wrap.appendChild(row)
+  wrap.appendChild(textEl)
+  wrap.appendChild(chips)
+
+  wrap.addEventListener('mouseenter', () => {
+    if (rec.status !== 'pick') chips.style.setProperty('opacity', '0.95')
+  })
+  wrap.addEventListener('mouseleave', () => {
+    if (rec.status !== 'pick') chips.style.setProperty('opacity', '0')
+  })
 
   textEl.addEventListener('click', (event) => {
     if (rec.status === 'error' && rec.from) {
@@ -187,37 +211,56 @@ function createUi(rec) {
     }
   })
 
-  rec.ui = { wrap, textEl, buttons }
+  rec.ui = { wrap, textEl, chips, buttons }
   return wrap
 }
 
 function paint(rec) {
   const ui = rec.ui
   if (!ui) return
+  const color = rec.textColor || '#1a73e8'
   for (const lang of ['ja', 'en', 'ko']) {
     const btn = ui.buttons[lang]
     const active = rec.from === lang
-    btn.style.setProperty('background', active ? 'rgba(0, 229, 255, 0.18)' : 'transparent')
-    btn.style.setProperty('border-color', active ? '#00e5ff' : 'rgba(0, 229, 255, 0.28)')
-    btn.style.setProperty('color', active ? '#ffffff' : '#8ff7ff')
-    btn.style.setProperty('opacity', active ? '1' : '0.65')
+    btn.style.setProperty('opacity', active ? '1' : '0.5')
+    btn.style.setProperty('background', active ? 'rgba(26, 115, 232, 0.14)' : 'transparent')
+    btn.style.setProperty('font-weight', active ? '700' : '400')
   }
+
+  if (rec.status === 'unconfigured') {
+    ui.wrap.style.setProperty('display', 'none')
+    ui.chips.style.setProperty('opacity', '0')
+    return
+  }
+
+  ui.wrap.style.setProperty('display', 'block')
 
   if (rec.status === 'pick') {
     ui.textEl.textContent = '检测不出源语言，点选：'
-    ui.textEl.style.setProperty('color', '#c7d2fe')
+    ui.textEl.style.setProperty('color', color)
+    ui.textEl.style.setProperty('opacity', '0.8')
+    ui.textEl.style.setProperty('cursor', 'auto')
+    ui.chips.style.setProperty('opacity', '1')
   } else if (rec.status === 'loading') {
     ui.textEl.textContent = '翻译中'
-    ui.textEl.style.setProperty('color', '#8e9ab8')
+    ui.textEl.style.setProperty('color', color)
+    ui.textEl.style.setProperty('opacity', '0.55')
+    ui.textEl.style.setProperty('cursor', 'auto')
+    ui.chips.style.setProperty('opacity', '0')
   } else if (rec.status === 'error') {
-    const detail = rec.error ? `（${String(rec.error).slice(0, 60)}）` : ''
-    ui.textEl.textContent = '翻译失败 · 重试' + detail
-    ui.textEl.style.setProperty('color', '#ff8fb3')
-    ui.textEl.title = rec.error || '翻译失败'
+    ui.textEl.textContent = '翻译失败 · 点击重试'
+    ui.textEl.style.setProperty('color', color)
+    ui.textEl.style.setProperty('opacity', '0.55')
+    ui.textEl.style.setProperty('cursor', 'pointer')
+    ui.textEl.title = rec.error || ''
+    ui.chips.style.setProperty('opacity', '0')
   } else if (rec.status === 'done') {
     ui.textEl.textContent = rec.translation || ''
-    ui.textEl.style.setProperty('color', '#8ff7ff')
+    ui.textEl.style.setProperty('color', color)
+    ui.textEl.style.setProperty('opacity', '1')
+    ui.textEl.style.setProperty('cursor', 'auto')
     ui.textEl.title = ''
+    ui.chips.style.setProperty('opacity', '0')
   }
 }
 
@@ -244,6 +287,13 @@ async function requestTranslation(rec) {
   }
 
   if (rec.token !== token) return
+  if (res && res.code === 'NOT_CONFIGURED') {
+    configured = false
+    rec.status = 'unconfigured'
+    rec.error = ''
+    paint(rec)
+    return
+  }
   if (res && res.ok && typeof res.text === 'string' && res.text.trim()) {
     rec.translation = res.text.trim()
     rec.status = 'done'
@@ -274,7 +324,7 @@ function collectWaRoots() {
   if (!roots.length) roots = Array.from(main.querySelectorAll('[data-testid="msg-container"]'))
   if (!roots.length) {
     roots = Array.from(main.querySelectorAll('div[role="row"]')).filter((row) =>
-      row.querySelector('.copyable-text')
+      row.querySelector('.copyable-text, span.selectable-text')
     )
   }
   const set = new Set(roots)
@@ -352,6 +402,7 @@ function removeRecord(root, rec) {
   if (rec && rec.ui && rec.ui.wrap && rec.ui.wrap.parentNode) {
     rec.ui.wrap.parentNode.removeChild(rec.ui.wrap)
   }
+  if (rec) liveRecords.delete(rec)
   records.delete(root)
 }
 
@@ -394,6 +445,7 @@ function processRoot(root) {
       ui: null
     }
     records.set(root, rec)
+    liveRecords.add(rec)
   } else if (rec.sig !== sig) {
     rec.text = text
     rec.sig = sig
@@ -402,6 +454,11 @@ function processRoot(root) {
     rec.translation = ''
     rec.error = ''
     rec.token = null
+  }
+
+  if (!rec.textColor) {
+    rec.textColor = pickTextColor(found.anchor || root)
+    rec.errorColor = rec.textColor === '#1a73e8' ? '#d93025' : '#ff8a80'
   }
 
   if (!rec.ui) {
@@ -434,9 +491,11 @@ function scan() {
     if (!document.body) return
     if (PLATFORM === 'line') {
       reportLineLogin()
+      if (!configured) return
       for (const root of collectLineRoots()) processRoot(root)
     } else {
       reportWaLogin()
+      if (!configured) return
       for (const root of collectWaRoots()) processRoot(root)
     }
   } catch (err) {
@@ -483,7 +542,32 @@ function start() {
   scan()
 }
 
+function applyConfigured(next) {
+  configured = !!next
+  if (!configured) return
+  for (const rec of liveRecords) {
+    if (rec.status === 'unconfigured' || rec.status === 'error') {
+      rec.status = 'idle'
+      rec.from = null
+      rec.token = null
+      rec.error = ''
+      rec.translation = ''
+    }
+  }
+  scheduleScan(80)
+}
+
 if (ACTIVE) {
+  try {
+    ipcRenderer
+      .invoke('mlf:translate:state')
+      .then((res) => applyConfigured(res && res.configured))
+      .catch(() => {})
+    ipcRenderer.on('mlf:config-changed', (_event, payload) => applyConfigured(payload && payload.configured))
+  } catch {
+    // ignore
+  }
+
   if (document.readyState === 'loading') {
     window.addEventListener('DOMContentLoaded', () => setTimeout(start, 120), { once: true })
   } else {

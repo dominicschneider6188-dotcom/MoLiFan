@@ -122,6 +122,16 @@ class Translator {
     }
   }
 
+  isConfigured() {
+    const cfg = this.getConfig()
+    const engine = cfg?.engine
+    const creds = this.getSecrets(engine) || {}
+    if (engine === 'youdao') return !!(creds.appKey && creds.appSecret)
+    if (engine === 'deepl') return !!creds.apiKey
+    if (engine === 'openai') return !!(creds.baseUrl && creds.apiKey && creds.model)
+    return false
+  }
+
   async translate({ text, from }) {
     const sourceText = typeof text === 'string' ? text.trim() : ''
     if (!sourceText) throw new Error('待翻译文本为空')

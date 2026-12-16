@@ -11,18 +11,13 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="bg-grid" aria-hidden="true"></div>
-    <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
-    <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
-    <div class="bg-scan" aria-hidden="true"></div>
-
     <div id="app">
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark"><img src="../../assets/icon.png" alt="魔力翻" /></div>
+          <img class="brand-mark" src="../../assets/icon.png" alt="魔力翻" />
           <div class="brand-text">
-            <h1 class="glitch" data-text="魔力翻">魔力翻</h1>
-            <span class="brand-tag">MOLIFAN // CHAT MATRIX</span>
+            <h1 class="app-title">魔力翻</h1>
+            <span class="brand-tag">多开 · 翻译</span>
           </div>
         </div>
         <div class="top-actions">
@@ -32,23 +27,25 @@
             <b id="enginePillName">有道智云</b>
           </button>
           <button id="btnSettings" class="btn btn-ghost" type="button">设置</button>
-          <button id="btnAdd" class="btn btn-primary" type="button"><span class="plus">＋</span> 添加账号</button>
+          <button id="btnAdd" class="btn btn-primary" type="button">＋ 添加账号</button>
         </div>
       </header>
 
       <div class="workspace">
         <aside class="sidebar">
           <div class="side-head">
-            <span class="side-label">ACCOUNTS</span>
+            <span class="side-label">账号</span>
             <span class="side-count"><b id="statOpen">0</b> / <span id="statLimit">50</span> 在线</span>
           </div>
           <div id="accountList" class="account-list"></div>
-          <div id="sideEmpty" class="side-empty">还没有账号<br />点下面「添加账号」开始第一扇窗</div>
-          <button id="btnAddSide" class="btn btn-primary side-add" type="button">＋ 添加账号</button>
-          <div class="side-foot">
-            <div class="mini-row"><span>账号总数</span><b id="statTotal">0</b></div>
-            <div class="mini-row">
-              <span>翻译引擎</span><b id="statEngine">有道智云</b><em id="statEngineState">未配置 Key</em>
+          <div id="sideEmpty" class="side-empty">还没有账号<br />点下面「添加账号」开始</div>
+          <div class="side-bottom">
+            <button id="btnAddSide" class="btn btn-primary side-add" type="button">＋ 添加账号</button>
+            <div class="side-foot">
+              <div class="mini-row"><span>账号总数</span><b id="statTotal">0</b></div>
+              <div class="mini-row">
+                <span>翻译引擎</span><b id="statEngine">有道智云</b><em id="statEngineState">未配置 Key</em>
+              </div>
             </div>
           </div>
         </aside>
@@ -69,14 +66,14 @@
           <div id="viewStack" class="view-stack">
             <div id="emptyState" class="empty-state">
               <div class="empty-glyph">魔</div>
-              <h2>一个窗口，装满所有账号</h2>
-              <p>点左边「＋ 添加账号」，扫码登录后就在这一扇窗里切换 WhatsApp 和 LINE，译文贴在每条消息下面。</p>
+              <h2>还没有在线账号</h2>
+              <p>在左侧添加 WhatsApp 或 LINE，扫码登录后就在这里切换账号；聊天消息会自动在原文下方显示中文。</p>
             </div>
           </div>
 
           <footer class="stage-foot">
             <span id="footInfo">魔力翻 v0.1.0</span>
-            <span class="foot-right">◢ 魔力翻 · 只做多开与翻译</span>
+            <span class="foot-right">多开 · 翻译</span>
           </footer>
         </section>
       </div>

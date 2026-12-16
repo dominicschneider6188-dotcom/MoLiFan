@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>WhatsApp Mock — data-testid</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #efeae2;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      #pane-side {
+        height: 4px;
+      }
+      #main {
+        max-width: 520px;
+      }
+      .bubble {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        background: #fff;
+        border-radius: 10px;
+      }
+      [data-testid="quoted-message"] {
+        margin-bottom: 6px;
+        padding-left: 8px;
+        border-left: 3px solid #25d366;
+        color: #667781;
+        font-size: 12px;
+      }
+      .selectable-text {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pane-side"></div>
+    <div id="main">
+      <div role="application">
+        <div data-testid="msg-container">
+          <div class="bubble"><span class="selectable-text" dir="auto">お疲れさまです。資料を送ります。</span></div>
+        </div>
+        <div data-testid="msg-container">
+          <div class="bubble">
+            <div data-testid="quoted-message"><span class="selectable-text">引用されたテキスト</span></div>
+            <span class="selectable-text" dir="auto">노고가 많으십니다.</span>
+          </div>
+        </div>
+        <div data-testid="msg-container">
+          <div class="bubble">
+            <div class="copyable-text" data-pre-plain-text="[11:11, 2026/12/16] 太郎: ">
+              <span class="selectable-text copyable-text" dir="auto">Let me check and get back to you.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

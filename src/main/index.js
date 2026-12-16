@@ -168,6 +168,7 @@ function registerIpc() {
       const result = configStore.applyPatch(patch)
       if (result.providerChanged) translator.clearCache()
       translator.pump()
+      if (manager) manager.broadcastConfig(translator.isConfigured())
       return { ok: true, config: configStore.publicConfig(), cacheCleared: result.providerChanged }
     })
   )
@@ -199,9 +200,14 @@ function registerIpc() {
     safe((_event, payload) => manager.registerView(payload?.accountId, payload?.webContentsId))
   )
 
+  ipcMain.handle('mlf:translate:state', async () => ({ configured: translator.isConfigured() }))
+
   ipcMain.handle(
     'mlf:translate',
     safe(async (_event, payload) => {
+      if (!translator.isConfigured()) {
+        return { ok: false, code: 'NOT_CONFIGURED', error: '翻译引擎未配置' }
+      }
       const text = await translator.translate({ text: payload?.text, from: payload?.from })
       return { ok: true, text }
     })

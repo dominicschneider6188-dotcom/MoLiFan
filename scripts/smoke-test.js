@@ -17,6 +17,7 @@ ipcMain.handle('mlf:translate', async (_event, payload) => {
   calls.push({ text: payload.text, from: payload.from })
   return { ok: true, text: `〔${payload.from}〕${payload.text}` }
 })
+ipcMain.handle('mlf:translate:state', async () => ({ configured: true }))
 ipcMain.on('mlf:page-state', (_event, payload) => stateEvents.push(payload))
 ipcMain.on('mlf:log', (_event, message) => {
   if (process.env.MLF_SMOKE_VERBOSE) console.log('[page]', message)
@@ -64,7 +65,7 @@ async function collect(win) {
     const nodes = [...document.querySelectorAll('.mlf-translation')]
     return nodes.map((n) => ({
       text: n.innerText.replace(/\\s+/g, ' ').trim(),
-      inBubble: !!n.closest('.message-in, .message-out, .textMessageContent-module__content_wrap__mockA'),
+      inBubble: !!n.closest('#main, .textMessageContent-module__content_wrap__mockA'),
       afterText: n.previousElementSibling ? n.previousElementSibling.tagName : null
     }))
   })()`)
@@ -112,12 +113,32 @@ async function main() {
   check(!calls.some((c) => c.text.includes('这是一条中文消息')), 'LINE Chinese message skipped')
   check(!calls.some((c) => c.text.includes('前のメッセージ')), 'LINE reply-preview text skipped')
 
+  console.log('WhatsApp fallback variants:')
+  const dtWin = await openMock('wa', 'mock-wa-data-testid.html')
+  const rowsWin = await openMock('wa', 'mock-wa-rows.html')
+  await sleep(2000)
+  const dtNodes = await collect(dtWin)
+  const rowsNodes = await collect(rowsWin)
+  console.log('  data-testid nodes:', JSON.stringify(dtNodes.map((n) => n.text)))
+  check(dtNodes.length === 3, 'data-testid: 3 nodes', dtNodes.length)
+  check(dtNodes.some((n) => n.text.includes('〔ja〕お疲れさまです。資料を送ります。')), 'data-testid: Japanese translated')
+  check(dtNodes.some((n) => n.text.includes('〔ko〕노고가 많으십니다.')), 'data-testid: Korean translated')
+  check(dtNodes.some((n) => n.text.includes('〔en〕Let me check and get back to you.')), 'data-testid: English translated')
+  check(!calls.some((c) => c.text.includes('引用されたテキスト')), 'data-testid: quoted block excluded')
+  console.log('  role=row nodes:', JSON.stringify(rowsNodes.map((n) => n.text)))
+  check(rowsNodes.length === 2, 'role=row fallback: 2 nodes', rowsNodes.length)
+  check(rowsNodes.some((n) => n.text.includes('〔ja〕明日の会議は10時からです。')), 'role=row fallback: Japanese translated')
+  check(rowsNodes.some((n) => n.text.includes('〔en〕Understood, see you tomorrow.')), 'role=row fallback: English translated')
+  check(rowsNodes.every((n) => n.inBubble), 'role=row fallback: nodes inside #main')
+
   // live-arriving messages
   await sleep(2600)
   const waLater = await collect(waWin)
   const lineLater = await collect(lineWin)
   check(waLater.some((n) => n.text.includes('〔ja〕ありがとうございます。')), 'WhatsApp live-appended message translated')
   check(lineLater.some((n) => n.text.includes('〔ja〕遅れてすみません、確認しました。')), 'LINE live-appended message translated')
+  const rowsLater = await collect(rowsWin)
+  check(rowsLater.some((n) => n.text.includes('〔ja〕遅くなってすみません。')), 'role=row fallback: live-appended message translated')
 
   // manual pick on unknown-script message
   const click1 = await clickChip(waWin, '检测不出源语言', 'ja')

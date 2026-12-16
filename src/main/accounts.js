@@ -417,6 +417,26 @@ class AccountManager {
     return false
   }
 
+  broadcastConfig(configured) {
+    const payload = { configured: !!configured }
+    for (const wc of this.viewByAccount.values()) {
+      try {
+        if (wc && !wc.isDestroyed()) wc.send('mlf:config-changed', payload)
+      } catch {
+        // ignore
+      }
+    }
+    for (const set of this.auxWindows.values()) {
+      for (const win of set) {
+        try {
+          if (win && !win.isDestroyed()) win.webContents.send('mlf:config-changed', payload)
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }
+
   handlePageState(event, payload) {
     try {
       if (typeof payload?.loggedIn !== 'boolean') return

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>WhatsApp Mock — role=row fallback</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #efeae2;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      #pane-side {
+        height: 4px;
+      }
+      #main {
+        max-width: 520px;
+      }
+      .bubble {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        background: #fff;
+        border-radius: 10px;
+      }
+      .selectable-text {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pane-side"></div>
+    <div id="main">
+      <div role="application">
+        <div role="row">
+          <div class="bubble"><span class="selectable-text" dir="auto">明日の会議は10時からです。</span></div>
+        </div>
+        <div role="row">
+          <div class="bubble"><span class="selectable-text" dir="auto">好的，我确认一下。</span></div>
+        </div>
+        <div role="row">
+          <div class="bubble">
+            <div class="copyable-text" data-pre-plain-text="[10:02, 2026/12/16] 我: ">
+              <span class="selectable-text copyable-text" dir="auto">Understood, see you tomorrow.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      setTimeout(() => {
+        const row = document.createElement('div')
+        row.setAttribute('role', 'row')
+        row.innerHTML =
+          '<div class="bubble"><span class="selectable-text" dir="auto">遅くなってすみません。</span></div>'
+        document.querySelector('#main [role="application"]').appendChild(row)
+      }, 2600)
+    </script>
+  </body>
+</html>
