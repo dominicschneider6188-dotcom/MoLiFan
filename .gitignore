@@ -1,6 +1,6 @@
 node_modules/
 dist/
-dist-next/
+dist-next*/
 _probe/
 scripts/.test-data*/
 scripts/.eval*.js

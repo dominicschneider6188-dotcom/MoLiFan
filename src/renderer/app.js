@@ -876,7 +876,6 @@
         applyAccounts(list)
       })
 
-      $('btnAdd').addEventListener('click', openAddModal)
       $('btnAddSide').addEventListener('click', openAddModal)
       $('btnSettings').addEventListener('click', openSettingsModal)
       $('enginePill').addEventListener('click', openSettingsModal)

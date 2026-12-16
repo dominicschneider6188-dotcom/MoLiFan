@@ -1,10 +1,11 @@
 # 魔力翻 0.1.0 测试版验收报告
 
 - 日期：2026-12-16
-- 产物（最新修订 4）：`dist-next/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test2.zip`（修订 4：账号栏默认折叠成图标条 + 可拖宽 + 拦截 LINE 通知弹窗；旧 `dist/win-unpacked` 与 test.zip 仍是修订 3）
-- 修订 4 zip 大小：164,461,169 字节
-- 修订 4 zip SHA256：`E920CF1A3710CCA037E1FD2E1DEB22484E9D36299F14EF311CFA8351FF045B37`
-- 修订 3 zip（保留）：164,518,354 字节，SHA256 `E9FD7C411E60A2AAC240DF6E5B06B7D9F8379B34EE310F8EED7F3BE808472E60`
+- 产物（最新修订 5）：`dist-next2/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test3.zip`（修订 5：去掉右上角重复的「＋ 添加账号」，只保留左侧账号栏底部入口）
+- 修订 5 zip 大小：164,461,155 字节
+- 修订 5 zip SHA256：`1767BE0F7F98D9003A97D300C1E48AC9E4A9FDA45207E54F8473BC277F1A55F2`
+- 修订 4（保留）：`dist-next/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test2.zip`，164,461,169 字节，SHA256 `E920CF1A3710CCA037E1FD2E1DEB22484E9D36299F14EF311CFA8351FF045B37`
+- 修订 3（保留）：`dist/win-unpacked/MoLiFan.exe`、`dist/MoLiFan-0.1.0-win-x64-test.zip`，164,518,354 字节，SHA256 `E9FD7C411E60A2AAC240DF6E5B06B7D9F8379B34EE310F8EED7F3BE808472E60`
 - 运行环境：Windows 11 专业版 26300，Electron 45.7.0，Node.js 26.15.0
 - 构建工具：electron-builder 26.18.0（win dir x64），未签名
 - 形态：单窗口工作台（左侧账号列表 + 右侧当前账号 webview），不是每账号独立窗口
@@ -145,6 +146,11 @@ PROVIDER TESTS: PASS
 - LINE 弹窗拦截：在打包版 LINE webview 内执行 `window.open('chrome-extension://ophjlpahpchlmihnnnihgmmeilfjmjjc/popup.html','_blank')`，`window.open` 返回句柄，主进程日志依次出现 `suppress LINE popup chrome-extension://…/popup.html`、`suppressed LINE popup window`；窗口以 `show:false` 创建并在 300ms 内销毁，用户侧看不到官方停服通知窗。`chrome.windows.create` 走 `createAuxWindow` 时对同一 URL 也走隐藏+销毁分支。
 - WebView 回归：`npm run verify` 三项全 PASS（providers / smoke / webview smoke）。
 - 测试方法补充：`MLF_USER_DATA_DIR=<目录>` 可把 userData 指到临时目录，测试不再碰 `%APPDATA%\MoLiFan`。
+
+### 13. 添加入口去重（修订 5）
+
+- 顶栏重复的 `#btnAdd`（右上角「＋ 添加账号」）已删除；只保留左侧账号栏底部 `#btnAddSide`（收起时蓝色「＋」图标，展开时整行「＋ 添加账号」）。
+- 打包版 `dist-next2` 实测：`btnAdd=false`、`btnAddSide=true`；折叠态点它弹出「添加账号」弹窗，展开态点它同样弹出「添加账号」弹窗。
 
 ## 二、需要真号验收的部分
 

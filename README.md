@@ -16,7 +16,7 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 
 ### 单窗口多开（和 TranGPT 一样的形态）
 - 主窗口 = 左侧账号列表 + 右侧舞台（`<webview>` 承载当前账号页面）。
-- 「＋ 添加账号」→ 选 WhatsApp 或 LINE → 填备注名 → 账号加入左侧列表，右侧舞台直接进官方登录页。
+- 「＋ 添加账号」只在左侧账号栏底部一个入口（收起时是蓝色「＋」图标，展开时是整行按钮）→ 选 WhatsApp 或 LINE → 填备注名 → 账号加入左侧列表，右侧舞台直接进官方登录页。
 - 每个账号独占一个 session 分区（`persist:mlf-wa-…` / `persist:mlf-line-…`），Cookie、localStorage、IndexedDB 各自隔离；切账号只是切换舞台里显示的视图，登录态互不干扰。
 - WhatsApp 载入 `https://web.whatsapp.com`；LINE 载入官方 Chrome 扩展 v3.7.1（解包内置，经 `electron-chrome-extensions` 兼容层运行在同一窗口的 webview 里）。LINE 官方的「Chrome 与 Whale 版 LINE 停止服务」等 `popup.html` 通知弹窗在后台静默拦截（不弹窗，登录与聊天不受影响）。
 - 登录：官方页面扫码（LINE 同时保留邮箱/密码入口）。关闭账号（卸载视图）、退出程序后登录态保留，再点开免扫码。
