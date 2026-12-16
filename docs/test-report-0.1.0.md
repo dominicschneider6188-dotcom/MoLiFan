@@ -102,6 +102,14 @@ PROVIDER TESTS: PASS
 - 重启恢复：强制结束后重新启动，两个在线账号的 webview 自动重建并显示登录页。
 - 登录探测：WhatsApp 侧栏出现 `#pane-side` 后状态变「已登录」；LINE 以 `line-chrome-gw.line-apps.com` 的 `lct` Cookie 判定「已登录 / 待登录」。
 
+### 8. NSIS 安装包管线（内部验证件，等验收后才交付）
+
+- `npm run dist:win` 成功：`dist/MoLiFan-Setup-0.1.0.exe`，126,854,384 字节，SHA256 `6E9765BF102432D4D4F9CE7A6E3AF9460E93B5CBD2F2CE072777DD5BB344B122`。
+- 静默安装已验证：安装到 `%LOCALAPPDATA%\Programs\MoLiFan`；生成桌面快捷方式 `魔力翻.lnk`、开始菜单 `魔力翻.lnk`；卸载注册项 `魔力翻 0.1.0`，卸载命令 `Uninstall MoLiFan.exe /currentuser`。
+- 安装后的 `MoLiFan.exe` 启动正常：加载 `resources\app.asar`、`resources\line-extension`、`resources\app.asar.unpacked\src\preload\chat-preload.js` 均存在；主窗口标题「魔力翻」。
+- 静默卸载已验证：安装目录、两个快捷方式、进程全部清掉；`%APPDATA%\MoLiFan` 另行清空。
+- 正式交付件在验收通过后改为 1.0.0 重新打包（同一份配置）；当前 0.1.0 安装包用于证明 NSIS 管线可用。
+
 ## 二、需要真号验收的部分
 
 1. 真实 LINE 扫码登录与登录态跨重启。
