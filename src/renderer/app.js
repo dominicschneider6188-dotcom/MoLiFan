@@ -425,7 +425,7 @@
       wv.className = 'account-webview'
       wv.setAttribute('partition', view.partition)
       wv.setAttribute('preload', view.preloadUrl)
-      wv.setAttribute('webpreferences', 'backgroundThrottling=no')
+      wv.setAttribute('webpreferences', 'nativeWindowOpen=yes,backgroundThrottling=no')
       wv.setAttribute('allowpopups', '')
       holder.appendChild(wv)
 
