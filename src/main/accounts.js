@@ -370,8 +370,7 @@ class AccountManager {
           // LINE uses window.open for profile, sticker and sandbox surfaces.
           // Register those webContents with the extension bridge so chrome.*
           // APIs keep working in the child window as they do in the main view.
-          this.trackAuxWindow(acc, child)
-          this.registerExtensionTab(acc, child.webContents, child)
+          this.configureAuxWindow(acc, child)
         } catch (err) {
           log('did-create-window handler failed', String(err))
         }
@@ -429,9 +428,59 @@ class AccountManager {
     if (!sys) return
     try {
       sys.addTab(wc, win)
+      log('LINE auxiliary tab registered', acc.id.slice(0, 8), wc.id, process.platform)
     } catch (err) {
-      log('add auxiliary LINE tab failed', String(err))
+      log('add auxiliary LINE tab failed', String(err && err.stack ? err.stack : err))
     }
+  }
+
+  configureAuxWindow(acc, win, { focus = true } = {}) {
+    if (!win || win.isDestroyed()) return
+    this.trackAuxWindow(acc, win)
+    this.registerExtensionTab(acc, win.webContents, win)
+
+    // Windows can keep a window created by window.open hidden when the
+    // opener supplied popup feature flags. Explicitly show it once Electron
+    // has a first frame so LINE's profile, remark and sticker surfaces are
+    // interactive on every desktop platform.
+    const showWindow = () => {
+      try {
+        if (!win.isDestroyed()) {
+          if (focus) {
+            win.show()
+            win.focus()
+          } else {
+            win.showInactive()
+          }
+        }
+      } catch (err) {
+        log('show LINE auxiliary window failed', String(err))
+      }
+    }
+    win.once('ready-to-show', showWindow)
+    win.webContents.once('did-finish-load', showWindow)
+
+    // A LINE popup may open another extension popup. Keep those child
+    // windows in the same extension session and allow the bridge to expose
+    // chrome.* APIs to them too.
+    win.webContents.setWindowOpenHandler(({ url }) => {
+      if (/^https?:\/\//i.test(url)) {
+        try {
+          shell.openExternal(url).catch(() => {})
+        } catch {
+          // ignore
+        }
+        return { action: 'deny' }
+      }
+      return { action: 'allow', overrideBrowserWindowOptions: this.auxWindowOptions(acc, true) }
+    })
+    win.webContents.on('did-create-window', (child) => {
+      try {
+        this.configureAuxWindow(acc, child)
+      } catch (err) {
+        log('nested LINE auxiliary window failed', String(err && err.stack ? err.stack : err))
+      }
+    })
   }
 
   /** Early registration for <webview> guests, before dom-ready fires. */
@@ -520,10 +569,15 @@ class AccountManager {
       icon: this.iconPath,
       webPreferences: {
         session: session.fromPartition(acc.partition),
+        // Keep a string partition alongside the Session object. Electron's
+        // Windows popup path has historically been more reliable when both
+        // forms identify the same storage partition.
+        partition: acc.partition,
         preload: this.preloadPath,
         sandbox: true,
         contextIsolation: true,
         nodeIntegration: false,
+        nativeWindowOpen: true,
         spellcheck: false,
         backgroundThrottling: false,
         additionalArguments: [`--mlf-account=${acc.id}`, '--mlf-platform=aux']
@@ -541,24 +595,7 @@ class AccountManager {
     if (typeof details?.left === 'number') options.x = Math.round(details.left)
     if (typeof details?.top === 'number') options.y = Math.round(details.top)
     const win = new BrowserWindow(options)
-    this.trackAuxWindow(acc, win)
-    this.registerExtensionTab(acc, win.webContents, win)
-    win.webContents.setWindowOpenHandler(({ url }) => {
-      if (/^https?:\/\//i.test(url)) {
-        try {
-          shell.openExternal(url).catch(() => {})
-        } catch {
-          // ignore
-        }
-      }
-      return { action: 'deny' }
-    })
-    win.once('ready-to-show', () => {
-      if (!win.isDestroyed()) {
-        win.show()
-        if (details?.focused !== false) win.focus()
-      }
-    })
+    this.configureAuxWindow(acc, win, { focus: details?.focused !== false })
     win.loadURL(target).catch(() => {})
     return win
   }
