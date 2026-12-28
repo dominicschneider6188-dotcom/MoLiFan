@@ -355,13 +355,6 @@ class AccountManager {
 
     if (acc.platform === 'line') {
       wc.setWindowOpenHandler(({ url }) => {
-        if (this.isExtensionPopupUrl(acc, url)) {
-          log('suppress LINE popup', url)
-          return {
-            action: 'allow',
-            overrideBrowserWindowOptions: { ...this.auxWindowOptions(acc, true), show: false }
-          }
-        }
         if (/^https?:\/\//i.test(url)) {
           try {
             shell.openExternal(url).catch(() => {})
@@ -372,27 +365,13 @@ class AccountManager {
         }
         return { action: 'allow', overrideBrowserWindowOptions: this.auxWindowOptions(acc, true) }
       })
-      wc.on('did-create-window', (child, details) => {
+      wc.on('did-create-window', (child) => {
         try {
-          const url = (details && details.url) || (child.webContents && child.webContents.getURL()) || ''
-          if (this.isExtensionPopupUrl(acc, url)) {
-            try {
-              child.setSkipTaskbar(true)
-              child.hide()
-            } catch {
-              // ignore
-            }
-            log('suppressed LINE popup window')
-            setTimeout(() => {
-              try {
-                if (!child.isDestroyed()) child.destroy()
-              } catch {
-                // ignore
-              }
-            }, 300)
-            return
-          }
+          // LINE uses window.open for profile, sticker and sandbox surfaces.
+          // Register those webContents with the extension bridge so chrome.*
+          // APIs keep working in the child window as they do in the main view.
           this.trackAuxWindow(acc, child)
+          this.registerExtensionTab(acc, child.webContents, child)
         } catch (err) {
           log('did-create-window handler failed', String(err))
         }
@@ -430,18 +409,6 @@ class AccountManager {
     return { ok: true }
   }
 
-  isExtensionPopupUrl(acc, url) {
-    try {
-      const u = new URL(String(url || ''))
-      if (u.protocol !== 'chrome-extension:') return false
-      const extId = this.lineExtIds.get(acc.id)
-      if (extId && u.hostname !== extId) return false
-      return u.pathname === '/popup.html'
-    } catch {
-      return false
-    }
-  }
-
   trackAuxWindow(acc, win) {
     if (!win || win.isDestroyed()) return
     let set = this.auxWindows.get(acc.id)
@@ -454,6 +421,17 @@ class AccountManager {
       const s = this.auxWindows.get(acc.id)
       if (s) s.delete(win)
     })
+  }
+
+  registerExtensionTab(acc, wc, win) {
+    if (!wc || wc.isDestroyed()) return
+    const sys = this.extSystems.get(acc.id)
+    if (!sys) return
+    try {
+      sys.addTab(wc, win)
+    } catch (err) {
+      log('add auxiliary LINE tab failed', String(err))
+    }
   }
 
   /** Early registration for <webview> guests, before dom-ready fires. */
@@ -557,26 +535,14 @@ class AccountManager {
   async createAuxWindow(acc, details) {
     const rawUrl = details?.url
     const target = Array.isArray(rawUrl) ? rawUrl[0] : rawUrl || 'about:blank'
-    const suppressed = this.isExtensionPopupUrl(acc, target)
     const options = this.auxWindowOptions(acc, false)
-    if (suppressed) options.show = false
     if (typeof details?.width === 'number') options.width = Math.min(2000, Math.max(300, details.width))
     if (typeof details?.height === 'number') options.height = Math.min(1400, Math.max(240, details.height))
     if (typeof details?.left === 'number') options.x = Math.round(details.left)
     if (typeof details?.top === 'number') options.y = Math.round(details.top)
     const win = new BrowserWindow(options)
     this.trackAuxWindow(acc, win)
-    if (suppressed) {
-      log('suppressed extension window', target)
-      setTimeout(() => {
-        try {
-          if (!win.isDestroyed()) win.destroy()
-        } catch {
-          // ignore
-        }
-      }, 350)
-      return win
-    }
+    this.registerExtensionTab(acc, win.webContents, win)
     win.webContents.setWindowOpenHandler(({ url }) => {
       if (/^https?:\/\//i.test(url)) {
         try {
