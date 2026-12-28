@@ -8,7 +8,7 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 - 显示名：魔力翻
 - appId：`com.molifan.desktop`
 - 可执行文件：`MoLiFan`
-- 版本：1.0.1（修复 LINE 头像资料/备注与表情包弹窗；Windows 安装包由 `.github/workflows/build-win.yml` 构建，macOS 构建配置见 `.github/workflows/build-mac.yml`）
+- 版本：1.0.2（增强 Windows 上 LINE 资料/备注与表情包子窗口；Windows 安装包由 `.github/workflows/build-win.yml` 构建，macOS 构建配置见 `.github/workflows/build-mac.yml`）
 - 数据目录：`%APPDATA%\MoLiFan`（macOS：`~/Library/Application Support/MoLiFan`）
 - 日志：`%APPDATA%\MoLiFan\logs\main.log`
 
@@ -18,7 +18,7 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 - 主窗口 = 左侧账号列表 + 右侧舞台（`<webview>` 承载当前账号页面）。
 - 「＋ 添加账号」只在左侧账号栏底部一个入口（收起时是蓝色「＋」图标，展开时是整行按钮）→ 选 WhatsApp 或 LINE → 填备注名 → 账号加入左侧列表，右侧舞台直接进官方登录页。
 - 每个账号独占一个 session 分区（`persist:mlf-wa-…` / `persist:mlf-line-…`），Cookie、localStorage、IndexedDB 各自隔离；切账号只是切换舞台里显示的视图，登录态互不干扰。
-- WhatsApp 载入 `https://web.whatsapp.com`；LINE 载入官方 Chrome 扩展 v3.7.1（解包内置，经 `electron-chrome-extensions` 兼容层运行在同一窗口的 webview 里）。LINE 官方的「Chrome 与 Whale 版 LINE 停止服务」等 `popup.html` 通知弹窗在后台静默拦截（不弹窗，登录与聊天不受影响）。
+- WhatsApp 载入 `https://web.whatsapp.com`；LINE 载入官方 Chrome 扩展 v3.7.1（解包内置，经 `electron-chrome-extensions` 兼容层运行在同一窗口的 webview 里）。资料、备注、表情包和媒体编辑等 LINE 子窗口会保留对应账号的扩展会话。
 - 登录：官方页面扫码（LINE 同时保留邮箱/密码入口）。关闭账号（卸载视图）、退出程序后登录态保留，再点开免扫码。
 - 同时在线账号默认软上限 50，可在设置里调到 1–999；到上限只提示，账号加进列表但不载入，调大后点一下即可上线。
 - 账号列表显示平台、备注、在线/登录状态（已登录 / 待扫码 / 待登录 / 加载中）；悬停出「改备注 / 删」；右侧舞台头部有「重新加载 / 关闭账号（卸载视图，保留登录态）」。
@@ -55,7 +55,7 @@ LINE / WhatsApp 多开 + 聊天翻译，Electron 桌面应用。
 11. 关主窗口，托盘还在；托盘 → 打开主界面 / 退出魔力翻；退出再开，在线账号自动恢复。
 12. 先不填 Key 打开有消息的聊天：气泡保持原样、没有任何翻译行；再到设置里填好 Key 保存，已打开的对话自动补出蓝色译文（不用重开窗口）。
 13. 左侧账号栏默认只露 LINE / WhatsApp 图标和状态点；点顶部 › 展开看到备注、平台、状态、改备注/删；拖右边缘能左右调宽；收起/展开与宽度下次打开仍保留。
-14. 登录 LINE 时官方「Chrome 与 Whale 版 LINE 停止服务的通知」弹窗不再跳出（后台静默拦截）。
+14. Windows 上点击 LINE 联系人头像可打开资料页并完成备注，点击表情包按钮可打开并选择表情。
 
 ## CI 打包（阶段二）
 
