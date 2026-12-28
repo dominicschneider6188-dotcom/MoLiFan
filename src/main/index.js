@@ -75,6 +75,7 @@ function createDashboard() {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      nativeWindowOpen: true,
       webviewTag: true,
       spellcheck: false
     }
